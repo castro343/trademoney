@@ -70,3 +70,10 @@ body.dark .live-row{border-color:#35434e}
 body.dark .live-row strong{color:#edf1f4}
 body.dark .live-activity-head button{background:#263541;border-color:#40505c;color:#edf1f4}
 @media(max-width:760px){.live-balance-card{padding:17px}.live-balance-card strong{font-size:26px}}
+
+/* Live account uses the same animated trading screen; deposits remain separate. */
+.deposit-button{display:block;width:100%;min-height:48px;margin-top:12px;border:0;border-radius:5px;background:#c62836;color:#fff;font-size:14px;font-weight:900;letter-spacing:.8px;cursor:pointer;box-shadow:0 4px 12px #c6283626}
+.deposit-button:active{transform:translateY(1px);background:#a91f2c}
+.deposit-button[hidden]{display:none!important}
+.trade-buttons button:disabled{opacity:.42;cursor:not-allowed;filter:grayscale(.25)}
+body.dark .deposit-button{background:#d63b48;color:#fff}

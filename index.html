@@ -5,11 +5,56 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#101820">
 <meta name="description" content="TRADEMONEY demo trading dashboard">
-<title>TRADEMONEY — Demo Trading</title>
-<link rel="stylesheet" href="style.css">
-<script defer src="script.js"></script>
+<title>TRADEMONEY — Member Savings</title>
+<link rel="stylesheet" href="style.css">\n<link rel="stylesheet" href="auth.css">
+<script defer src="script.js"></script>\n<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>\n<script defer src="auth.js"></script>
 </head>
-<body>
+<body class="auth-required">\n
+<div class="auth-gate" id="authGate" hidden>
+  <form class="auth-panel" id="authForm">
+    <div class="auth-brand">TRADE<span>MONEY</span></div>
+    <h1 id="authHeading">Create your member account</h1>
+    <p class="auth-intro" id="authIntro">Join the TRADEMONEY savings community.</p>
+    <div id="registerFields">
+      <div class="auth-field"><label for="fullName">Full name</label><input id="fullName" autocomplete="name" required maxlength="100"></div>
+      <div class="auth-field"><label for="phoneNumber">Phone number (optional)</label><input id="phoneNumber" type="tel" autocomplete="tel" placeholder="+254…"></div>
+    </div>
+    <div class="auth-field"><label for="authEmail">Email address</label><input id="authEmail" type="email" autocomplete="email" required></div>
+    <div class="auth-field"><label for="authPassword">Password</label><input id="authPassword" type="password" autocomplete="new-password" minlength="8" required></div>
+    <div class="terms-block" id="termsBlock">
+      <button type="button" class="terms-link" id="termsOpen">Read Terms &amp; Conditions</button>
+      <label class="terms-accept"><input type="checkbox" id="termsAccepted" required><span>I have read and agree to the TRADEMONEY Terms &amp; Conditions.</span></label>
+    </div>
+    <button class="auth-submit" id="authSubmit" type="submit">Create account</button>
+    <p class="auth-message" id="authMessage" role="status"></p>
+    <button type="button" class="auth-switch" id="switchAuth">Already a member? Sign in</button>
+  </form>
+</div>
+<dialog class="terms-dialog" id="termsDialog">
+  <header><h2>TRADEMONEY — Terms &amp; Conditions</h2><button type="button" id="termsClose">Close</button></header>
+  <div class="terms-content" id="termsContent">
+    <p><strong>Version:</strong> 2026-12-10-v1 · Effective date: 10 December 2026</p>
+    <p>These terms explain the current intended TRADEMONEY member experience. Please read them before registering. By checking the acceptance box and creating an account, you confirm that you have read and agreed to this version.</p>
+    <h3>1. Membership and chama purpose</h3>
+    <p>TRADEMONEY is being developed as a member savings-community experience inspired by a chama. Members must provide accurate registration details and keep their sign-in credentials private. Membership is subject to the group's published constitution and any additional rules provided before contributions are accepted.</p>
+    <h3>2. Contributions and deposits</h3>
+    <p>Any contribution amount may be requested where the payment channel supports it. A deposit is a member savings contribution, not a payment to a broker and not an instruction to place a financial-market trade. A payment is not credited until it has been independently verified and recorded in the member's savings ledger. Payment instructions, the receiving Till details, applicable charges, and confirmation steps must be displayed before a member sends money.</p>
+    <h3>3. Demo account and virtual trading</h3>
+    <p>The separate demo account starts with USD 100,000 in virtual funds. Demo balances, market prices, orders, gains and losses are for practice and entertainment only. They are not real assets, are not backed by member contributions, cannot be withdrawn, and do not represent broker-executed trades or guaranteed returns.</p>
+    <h3>4. Savings balance and virtual results</h3>
+    <p>Actual savings contributions are recorded separately from demo balances and virtual trading results. Virtual profits or losses never increase or reduce a member's actual savings balance. No virtual result is a promise of interest, investment return, or payout.</p>
+    <h3>5. Withdrawals and group rules</h3>
+    <p>Withdrawal eligibility, notice periods, approval steps, any fees, and dispute procedures must be set out in the group's approved constitution or a separate policy before members contribute. A displayed request or status is not proof that a withdrawal has been approved or paid.</p>
+    <h3>6. Payment status and records</h3>
+    <p>Pending or processing means a payment has not yet been confirmed. Members should retain their payment receipt and contact the group's authorised administrator if a payment is delayed or disputed. TRADEMONEY must not show a deposit as confirmed until the payment provider or an authorised reconciliation process verifies it.</p>
+    <h3>7. Risk, availability and changes</h3>
+    <p>Access may be interrupted for maintenance, security or technical reasons. The group should notify members of material changes to these terms and obtain renewed acceptance where required. No one should share an M-Pesa PIN, password, one-time code or account recovery code with an administrator.</p>
+    <h3>8. Questions and disputes</h3>
+    <p>Members should direct questions or disputes to the group's designated administrators using the contact details published in the member area. Applicable Kenyan law and any required regulatory approvals govern the operation of the savings group.</p>
+    <p><strong>Important:</strong> These are initial platform terms, not a substitute for a reviewed chama constitution or Kenyan legal advice. Before accepting real contributions, the group must complete and publish its actual rules for custody, signatories, fees, withdrawals, disputes, and member protections.</p>
+  </div>
+</dialog>
+
 <header class="topbar">
   <button class="menu-button" id="menuToggle" aria-label="Open menu">☰</button>
   <a class="brand" href="#" aria-label="TRADEMONEY home">TRADE<span>MONEY</span></a>
@@ -37,7 +82,7 @@
   <label class="currency-label">Display currency<select id="currency"><option value="KES">KES · KSh</option><option value="USD">USD · $</option><option value="EUR">EUR · €</option></select></label></div>
   <div class="balance-strip"><div><small>AVAILABLE DEMO FUNDS</small><strong id="mainBalance">KSh 1,000.00</strong></div><span class="market-state"><i></i> SIMULATED MARKET LIVE</span></div>
   <div class="market-card">
-    <div class="market-head"><div><span class="asset-label">SIMULATED ASSET</span><h2>TMX / KES <span class="demo-pill">DEMO</span></h2></div><div class="price-box"><strong id="currentPrice">128.450</strong><span id="priceChange">+0.00%</span></div></div>
+    <div class="market-head"><div><span class="asset-label">SIMULATED ASSET</span><h2>TMX / USD <span class="demo-pill">DEMO</span></h2></div><div class="price-box"><strong id="currentPrice">128.450</strong><span id="priceChange">+0.00%</span></div></div>
     <div class="chart-tools" aria-label="Chart timeframe">
       <div class="timeframe-buttons">
         <button class="timeframe active" data-timeframe="1m" type="button">1m</button>
@@ -55,11 +100,11 @@
     <div class="chart-foot"><span>Live simulated price</span><span>1m · Continuous demo feed</span></div>
   </div>
   <div class="trade-card">
-    <div class="trade-title"><div><h2>Place a demo trade</h2><p class="muted">Choose a virtual stake from KSh 100 to KSh 100,000.</p></div><span class="practice-label">PRACTICE</span></div>
-    <label class="amount-label" for="tradeAmount">Trade amount <span id="amountHint">KES</span></label>
-    <div class="amount-control"><span id="amountPrefix">KSh</span><input id="tradeAmount" type="number" min="100" max="100000" step="100" value="100" inputmode="numeric"></div>
+    <div class="trade-title"><div><h2>Place a demo trade</h2><p class="muted">Choose a virtual stake from $100 to $100,000.</p></div><span class="practice-label">PRACTICE</span></div>
+    <label class="amount-label" for="tradeAmount">Trade amount <span id="amountHint">USD</span></label>
+    <div class="amount-control"><span id="amountPrefix">$</span><input id="tradeAmount" type="number" min="100" max="100000" step="100" value="100" inputmode="numeric"></div>
     <input id="amountRange" class="range" type="range" min="100" max="100000" step="100" value="100">
-    <div class="range-labels"><span>KSh 100</span><span>KSh 100,000</span></div>
+    <div class="range-labels"><span>$100</span><span>$100,000</span></div>
     <div class="trade-buttons"><button id="buyButton" class="buy-button">BUY <small>Price may rise</small></button><button id="sellButton" class="sell-button">SELL <small>Price may fall</small></button></div>
     <p class="risk-note">Demo only: no real orders are placed and virtual funds have no cash value.</p>
     <div id="tradeMessage" class="trade-message" role="status"></div>

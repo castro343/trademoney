@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#101820">
+<meta name="description" content="TRADEMONEY demo trading dashboard">
+<title>TRADEMONEY — Demo Trading</title>
+<link rel="stylesheet" href="/style.css">
+<script defer src="/script.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <button class="menu-button" id="menuToggle" aria-label="Open menu">☰</button>
+  <a class="brand" href="#" aria-label="TRADEMONEY home">TRADE<span>MONEY</span></a>
+  <div class="top-actions"><span class="demo-tag">DEMO ACCOUNT</span><button class="avatar" id="profileShortcut" aria-label="Profile">U</button></div>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar">
+  <div class="account-card"><small>DEMO BALANCE</small><strong id="sideBalance">KSh 1,000.00</strong><span>Practice account</span></div>
+  <nav>
+    <button class="nav-link active" data-page="trade">▦ <span>Trading</span></button>
+    <button class="nav-link" data-page="profile">◉ <span>Profile</span></button>
+    <button class="nav-link" data-page="deposit">＋ <span>Deposit</span></button>
+    <button class="nav-link" data-page="withdraw">↗ <span>Withdraw</span></button>
+    <button class="nav-link" data-page="history">◷ <span>History</span></button>
+    <button class="nav-link" data-page="referrals">♧ <span>Referrals</span></button>
+    <button class="nav-link" data-page="support">? <span>Support</span></button>
+    <button class="nav-link" data-page="bonus">✧ <span>Bonus</span></button>
+    <button class="nav-link" data-page="guide">▤ <span>How to trade</span></button>
+  </nav>
+  <div class="sidebar-bottom"><button id="themeToggle" class="theme-button">◐ <span>Switch appearance</span></button><p>TRADEMONEY · DEMO</p></div>
+</aside>
+<main class="main-content">
+<section id="tradePage" class="page active">
+  <div class="page-heading"><div><p class="eyebrow">MARKET PRACTICE</p><h1>Trading</h1><p class="muted">Explore the market with virtual funds.</p></div>
+  <label class="currency-label">Display currency<select id="currency"><option value="KES">KES · KSh</option><option value="USD">USD · $</option><option value="EUR">EUR · €</option></select></label></div>
+  <div class="balance-strip"><div><small>AVAILABLE DEMO FUNDS</small><strong id="mainBalance">KSh 1,000.00</strong></div><span class="market-state"><i></i> SIMULATED MARKET LIVE</span></div>
+  <div class="market-card">
+    <div class="market-head"><div><span class="asset-label">SIMULATED ASSET</span><h2>TMX / KES <span class="demo-pill">DEMO</span></h2></div><div class="price-box"><strong id="currentPrice">128.450</strong><span id="priceChange">+0.00%</span></div></div>
+    <div class="chart-wrap"><canvas id="marketChart" aria-label="Live simulated price chart"></canvas></div>
+    <div class="chart-foot"><span>Live simulated price</span><span>1m · Continuous demo feed</span></div>
+  </div>
+  <div class="trade-card">
+    <div class="trade-title"><div><h2>Place a demo trade</h2><p class="muted">Choose a virtual stake from KSh 100 to KSh 100,000.</p></div><span class="practice-label">PRACTICE</span></div>
+    <label class="amount-label" for="tradeAmount">Trade amount <span id="amountHint">KES</span></label>
+    <div class="amount-control"><span id="amountPrefix">KSh</span><input id="tradeAmount" type="number" min="100" max="100000" step="100" value="100" inputmode="numeric"></div>
+    <input id="amountRange" class="range" type="range" min="100" max="100000" step="100" value="100">
+    <div class="range-labels"><span>KSh 100</span><span>KSh 100,000</span></div>
+    <div class="trade-buttons"><button id="buyButton" class="buy-button">BUY <small>Price may rise</small></button><button id="sellButton" class="sell-button">SELL <small>Price may fall</small></button></div>
+    <p class="risk-note">Demo only: no real orders are placed and virtual funds have no cash value.</p>
+    <div id="tradeMessage" class="trade-message" role="status"></div>
+  </div>
+</section>
+<section id="otherPage" class="page"><div class="page-heading"><div><p class="eyebrow">ACCOUNT</p><h1 id="otherTitle">Profile</h1><p class="muted" id="otherSubtitle">Your account information.</p></div></div><div class="simple-card" id="otherContent"></div></section>
+<footer>TRADEMONEY · DEMO ENVIRONMENT <span>Virtual funds only</span></footer>
+</main>
+</div>
+<div class="mobile-backdrop" id="backdrop"></div>
+</body></html>

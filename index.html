@@ -86,10 +86,10 @@
 <section id="tradePage" class="page active">
   <div class="page-heading"><div><p class="eyebrow">MARKET PRACTICE</p><h1>Trading</h1><p class="muted">Explore the market with virtual funds.</p></div>
   <label class="currency-label">Display currency<select id="currency"><option value="KES">KES · KSh</option><option value="USD" selected>USD · $</option><option value="EUR">EUR · €</option></select></label></div>
-  <div class="balance-strip"><div><small id="balanceLabel">AVAILABLE DEMO FUNDS</small><strong id="mainBalance">KSh 1,000.00</strong></div><span class="market-state"><i></i> TRADINGVIEW MARKET DATA</span></div>
+  <div class="balance-strip"><div><small id="balanceLabel">AVAILABLE DEMO FUNDS</small><strong id="mainBalance">KSh 1,000.00</strong></div><span class="market-state"><i></i> FOREX · LIVE MARKET DATA</span></div>
   <div class="market-card">
-    <div class="market-head"><div><span class="asset-label">SELECTED MARKET</span><h2><span id="marketSymbolLabel">NASDAQ:AAPL</span> <span class="demo-pill">DATA FEED</span></h2></div><div class="price-box"><strong id="currentPrice">128.450</strong><span id="priceChange">+0.00%</span></div></div>
-    <div class="market-symbol-row"><label for="marketSymbol">Market</label><select id="marketSymbol"><optgroup label="US stocks"><option value="NASDAQ:AAPL" selected>NASDAQ · Apple (AAPL)</option><option value="NASDAQ:MSFT">NASDAQ · Microsoft (MSFT)</option><option value="NASDAQ:NVDA">NASDAQ · NVIDIA (NVDA)</option><option value="NASDAQ:AMZN">NASDAQ · Amazon (AMZN)</option><option value="NASDAQ:TSLA">NASDAQ · Tesla (TSLA)</option><option value="AMEX:SPY">NYSE Arca · S&amp;P 500 ETF (SPY)</option></optgroup><optgroup label="Forex"><option value="OANDA:EURUSD">OANDA · EUR / USD</option><option value="OANDA:GBPUSD">OANDA · GBP / USD</option><option value="OANDA:USDJPY">OANDA · USD / JPY</option></optgroup><optgroup label="Crypto"><option value="BINANCE:BTCUSDT">Binance · BTC / USDT</option><option value="BINANCE:ETHUSDT">Binance · ETH / USDT</option><option value="BINANCE:SOLUSDT">Binance · SOL / USDT</option></optgroup><optgroup label="Indices &amp; futures"><option value="NASDAQ:NDX">NASDAQ 100</option><option value="CME_MINI:ES1!">E-mini S&amp;P 500</option><option value="TVC:SPX">S&amp;P 500 Index</option></optgroup></select></div>
+    <div class="market-head"><div><span class="asset-label">SELECTED MARKET</span><h2><span id="marketSymbolLabel">OANDA:EURUSD</span> <span class="demo-pill">DATA FEED</span></h2></div></div>
+    <div class="market-symbol-row"><label for="marketSymbol">Market</label><select id="marketSymbol"><optgroup label="Live forex pairs"><option value="OANDA:EURUSD" selected>OANDA · EUR / USD</option><option value="OANDA:GBPUSD">OANDA · GBP / USD</option><option value="OANDA:USDJPY">OANDA · USD / JPY</option><option value="OANDA:AUDUSD">OANDA · AUD / USD</option><option value="OANDA:USDCAD">OANDA · USD / CAD</option><option value="OANDA:USDCHF">OANDA · USD / CHF</option><option value="OANDA:NZDUSD">OANDA · NZD / USD</option></optgroup></select></div>
     <div class="chart-tools" aria-label="Chart timeframe">
       <div class="timeframe-buttons">
         <button class="timeframe active" data-timeframe="1m" type="button">1m</button>
@@ -99,12 +99,12 @@
       </div>
       <span class="chart-type-label"><i></i> MARKET CHART</span>
     </div>
-    <div class="candle-stats" id="candleStats">
+    <div class="candle-stats" id="candleStats" hidden>
       <span>O <b id="candleOpen">—</b></span><span>H <b id="candleHigh">—</b></span>
       <span>L <b id="candleLow">—</b></span><span>C <b id="candleClose">—</b></span>
     </div>
-    <div class="chart-wrap"><tv-advanced-chart id="tvChart" symbol="NASDAQ:AAPL" interval="1" theme="light" autosize></tv-advanced-chart><canvas id="marketChart" aria-hidden="true" hidden></canvas></div>
-    <div class="chart-foot"><span>Market data and chart by TradingView</span><span>Venue data may be delayed</span></div>
+    <div class="chart-wrap"><tv-advanced-chart id="tvChart" symbol="OANDA:EURUSD" interval="1" theme="light" autosize></tv-advanced-chart><canvas id="marketChart" aria-hidden="true" hidden></canvas></div>
+    <div class="chart-foot"><span>Market data and chart by TradingView</span><span>Forex prices stream in real time when the market is open</span></div>
   </div>
   <div class="trade-card">
     <div class="trade-title"><div><h2>Place a demo trade</h2><p class="muted">Virtual orders are paused while the chart feed is being connected to the practice engine.</p></div><span class="practice-label">PRACTICE</span></div>

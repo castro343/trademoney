@@ -193,10 +193,12 @@
     const previous = state.price;
 
     // Small, continuous price steps with momentum create a more natural market path.
-    state.momentum = state.momentum * 0.72 + rand(-0.025, 0.025);
-    const microMove = rand(-0.075, 0.075) + state.momentum;
-    const gentleDrift = Math.sin(now / 11000) * 0.012;
-    state.price = Math.max(1, previous + microMove + gentleDrift);
+    const base = pairBases[$('marketSymbol')?.value || 'OANDA:EURUSD'] || 1.08;
+    const tickVolatility = base * 0.000006;
+    state.momentum = state.momentum * 0.72 + rand(-tickVolatility * 1.8, tickVolatility * 1.8);
+    const microMove = rand(-tickVolatility, tickVolatility) + state.momentum;
+    const gentleDrift = Math.sin(now / 11000) * tickVolatility * 0.35;
+    state.price = Math.max(base * 0.5, previous + microMove + gentleDrift);
 
     const minute = 60000;
     const bucket = Math.floor(now / minute) * minute;

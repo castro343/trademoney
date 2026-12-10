@@ -1,7 +1,7 @@
 (()=>{'use strict';
 const $=id=>document.getElementById(id);
 const state={balance:100000,price:128.45,start:128.45,candles:[],currency:'USD',dark:false,trades:[],timeframe:'1m',candleStarted:Date.now()};
-const rates={KES:129,USD:1,EUR:0.92},symbols={KES:'KSh',USD:'
+const rates={KES:129,USD:1,EUR:0.92},symbols={KES:'KSh',USD:'$',EUR:'€'};
 const durations={'1m':60000,'5m':300000,'15m':900000,'1h':3600000};
 const rand=(a,b)=>a+Math.random()*(b-a);
 function makeHistory(){
@@ -16,7 +16,8 @@ function makeHistory(){
  state.candles.push({time:now,open:p,high:p,low:p,close:p,volume:0});
 }
 const money=n=>symbols[state.currency]+' '+(n/rates[state.currency]).toLocaleString('en-KE',{minimumFractionDigits:2,maximumFractionDigits:2});
-function paintBalance(){$('mainBalance').textContent=money(state.balance);$('sideBalance').textContent=money(state.balance)}\nwindow.setTrademoneyDemoBalance=amount=>{const n=Number(amount);if(Number.isFinite(n)&&n>=0){state.balance=n;paintBalance()}};
+function paintBalance(){$('mainBalance').textContent=money(state.balance);$('sideBalance').textContent=money(state.balance)}
+window.setTrademoneyDemoBalance=amount=>{const n=Number(amount);if(Number.isFinite(n)&&n>=0){state.balance=n;paintBalance()}};
 function draw(){
  const c=$('marketChart');if(!c)return;
  const rect=c.getBoundingClientRect();if(!rect.width||!rect.height)return;

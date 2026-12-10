@@ -37,9 +37,14 @@
     $('amountMaxLabel').textContent = symbols[state.currency] + ' ' + formatNumber(max);
   }
 
+  function liveSavingsDisplay() {
+    return money((Number(state.savingsBalanceKes) || 0) / rates.KES);
+  }
   function paintBalance() {
-    $('mainBalance').textContent = money(state.balance);
-    if (state.accountMode !== 'live') $('sideBalance').textContent = money(state.balance);
+    const live = state.accountMode === 'live';
+    const shown = live ? liveSavingsDisplay() : money(state.balance);
+    $('mainBalance').textContent = shown;
+    $('sideBalance').textContent = shown;
   }
   window.setTrademoneyDemoBalance = amount => {
     const value = Number(amount);
@@ -133,15 +138,17 @@
     $('candleClose').textContent = last.close.toFixed(3);
   }
   function tick() {
-    state.price = Math.max(1, state.price + rand(-0.38, 0.38) + Math.sin(Date.now() / 7000) * 0.045);
+    const previous = state.price;
+    const drift = Math.sin(Date.now() / 4200) * 0.10;
+    state.price = Math.max(1, state.price + rand(-0.62, 0.62) + drift);
     const candle = state.candles[state.candles.length - 1];
-    if (Date.now() - state.candleStarted >= durations[state.timeframe]) {
+    if (Date.now() - state.candleStarted >= 2200) {
       state.candleStarted = Date.now();
       state.candles.push({
-        time: state.candleStarted, open: candle.close, high: state.price,
-        low: state.price, close: state.price, volume: 1
+        time: state.candleStarted, open: previous, high: Math.max(previous, state.price),
+        low: Math.min(previous, state.price), close: state.price, volume: 1
       });
-      if (state.candles.length > 120) state.candles.shift();
+      if (state.candles.length > 140) state.candles.shift();
     } else {
       candle.close = state.price;
       candle.high = Math.max(candle.high, state.price);
@@ -240,6 +247,7 @@
   });
   $('buyButton').addEventListener('click', () => place('BUY'));
   $('sellButton').addEventListener('click', () => place('SELL'));
+  $('depositButton').addEventListener('click', () => navigate('deposit'));
   $('themeToggle').addEventListener('click', () => {
     document.body.classList.toggle('dark'); state.dark = !state.dark; draw();
   });
@@ -277,6 +285,7 @@
       return total + (row.entry_type === 'withdrawal' ? -amount : amount);
     }, 0);
     renderLiveAccount();
+    paintBalance();
   }
   const kesMoney = amount => 'KSh ' + Number(amount || 0).toLocaleString('en-KE', {minimumFractionDigits:2, maximumFractionDigits:2});
   const safeText = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
@@ -299,17 +308,38 @@
     state.accountMode = mode === 'live' ? 'live' : 'demo';
     try { localStorage.setItem('trademoney_account_mode', state.accountMode); } catch (_) {}
     const live = state.accountMode === 'live';
-    $('tradePage').classList.toggle('active', !live);
-    $('liveAccountPage').classList.toggle('active', live);
+    $('tradePage').classList.add('active');
+    $('liveAccountPage').classList.remove('active');
     $('otherPage').classList.remove('active');
     $('accountModeToggle').textContent = live ? 'SWITCH TO DEMO' : 'SWITCH TO LIVE';
-    $('sideAccountLabel').textContent = live ? 'LIVE SAVINGS BALANCE' : 'DEMO BALANCE';
+    $('sideAccountLabel').textContent = live ? 'LIVE BALANCE' : 'DEMO BALANCE';
     $('sideAccountHint').textContent = live ? 'Confirmed member savings' : 'Practice account';
-    $('sideBalance').textContent = live ? kesMoney(state.savingsBalanceKes) : money(state.balance);
-    $('balanceLabel').textContent = 'AVAILABLE DEMO FUNDS';
+    $('balanceLabel').textContent = live ? 'LIVE ACCOUNT BALANCE' : 'AVAILABLE DEMO FUNDS';
+    $('mainBalance').textContent = live ? liveSavingsDisplay() : money(state.balance);
+    $('sideBalance').textContent = live ? liveSavingsDisplay() : money(state.balance);
+    $('tradePage').querySelector('.page-heading h1').textContent = live ? 'Live trading' : 'Trading';
+    $('tradePage').querySelector('.page-heading .muted').textContent = live
+      ? 'Live account view. Your confirmed savings balance is shown below.'
+      : 'Explore the simulated market with virtual funds.';
+    $('marketChart').setAttribute('aria-label', live ? 'Live account simulated candlestick chart' : 'Demo simulated candlestick chart');
+    $('tradePage').querySelector('.market-head .demo-pill').textContent = live ? 'LIVE' : 'DEMO';
+    $('tradePage').querySelector('.trade-title h2').textContent = live ? 'Live trading' : 'Place a demo trade';
+    $('tradePage').querySelector('.trade-title .muted').textContent = live
+      ? 'Live orders are not enabled yet. Your savings remain separate.'
+      : 'Choose a virtual stake from $100 to $100,000.';
+    $('tradePage').querySelector('.practice-label').textContent = live ? 'LIVE ACCOUNT' : 'PRACTICE';
+    $('buyButton').disabled = live;
+    $('sellButton').disabled = live;
+    $('buyButton').setAttribute('aria-disabled', String(live));
+    $('sellButton').setAttribute('aria-disabled', String(live));
+    $('depositButton').hidden = !live;
+    $('riskNote').textContent = live
+      ? 'Live balance includes confirmed savings only. Trading is not connected; BUY and SELL are disabled.'
+      : 'Demo only: no real orders are placed and virtual funds have no cash value.';
+    $('tradeMessage').textContent = live ? 'Live trading is not connected yet. Use DEPOSIT to view contribution information.' : '';
     document.querySelectorAll('.nav-link').forEach(button => button.classList.toggle('active', button.dataset.page === (live ? 'live' : 'trade')));
     if (live) refreshSavings();
-    else requestAnimationFrame(draw);
+    requestAnimationFrame(draw);
   }
   window.addEventListener('trademoney:session', event => {
     refreshMemberData(event.detail && event.detail.user);
@@ -317,7 +347,7 @@
   });
   setAccountMode(savedMode === 'live' ? 'live' : 'demo');
   draw();
-  setInterval(tick, 900);
+  setInterval(tick, 450);
   window.addEventListener('resize', () => requestAnimationFrame(draw));
   document.addEventListener('visibilitychange', () => { if (!document.hidden) requestAnimationFrame(draw); });
   if ('ResizeObserver' in window) { const chart = $('marketChart'); if (chart) new ResizeObserver(() => requestAnimationFrame(draw)).observe(chart); }

@@ -341,7 +341,7 @@
     $('tradePage').querySelector('.page-heading .muted').textContent = live
       ? 'Live account view. Your confirmed savings balance is shown below.'
       : 'Explore the simulated market with virtual funds.';
-    $('marketChart').setAttribute('aria-label', live ? 'Live account simulated candlestick chart' : 'Demo simulated candlestick chart');
+    $('marketChart').setAttribute('aria-label', 'TradingView OANDA live forex candlestick chart');
     $('tradePage').querySelector('.market-head .demo-pill').textContent = live ? 'LIVE' : 'DEMO';
     $('tradePage').querySelector('.trade-title h2').textContent = live ? 'Live trading' : 'Place a demo trade';
     $('tradePage').querySelector('.trade-title .muted').textContent = live

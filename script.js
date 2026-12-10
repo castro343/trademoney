@@ -183,7 +183,6 @@
     document.querySelectorAll('.timeframe').forEach(button => {
       button.classList.toggle('active', button.dataset.timeframe === tf);
     });
-    makeHistory();
     const interval = { '1m': '1', '5m': '5', '15m': '15', '1h': '60' }[tf];
     $('tvChart')?.setAttribute('interval', interval);
     draw();
@@ -348,8 +347,8 @@
     $('tradePage').querySelector('.page-heading .muted').textContent = live
       ? 'Live account view. Your confirmed savings balance is shown below.'
       : 'Explore the simulated market with virtual funds.';
-    $('marketChart').setAttribute('aria-label', live ? 'Live account simulated candlestick chart' : 'Demo simulated candlestick chart');
-    $('tradePage').querySelector('.market-head .demo-pill').textContent = 'DATA FEED';
+    $('marketChart').setAttribute('aria-label', 'TradingView OANDA live forex candlestick chart');
+    $('tradePage').querySelector('.market-head .demo-pill').textContent = 'LIVE FOREX FEED';
     $('tradePage').querySelector('.trade-title h2').textContent = live ? 'Live trading' : 'Place a demo trade';
     $('tradePage').querySelector('.trade-title .muted').textContent = live
       ? 'Live orders are not enabled yet. Your savings remain separate.'
@@ -362,7 +361,7 @@
     $('depositButton').hidden = !live;
     $('riskNote').textContent = live
       ? 'Live savings are separate. Broker execution is not connected; BUY and SELL remain disabled.'
-      : 'Virtual orders are temporarily paused while the chart feed is connected to the practice engine.';
+      : 'Forex prices are streamed by TradingView for chart viewing. Demo order execution is paused until it is connected to this feed.';
     $('tradeMessage').textContent = live ? 'Live trading is not connected yet. Use DEPOSIT to view contribution information.' : '';
     document.querySelectorAll('.nav-link').forEach(button => button.classList.toggle('active', button.dataset.page === (live ? 'live' : 'trade')));
     if (live) refreshSavings();

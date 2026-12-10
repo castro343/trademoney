@@ -1,36 +1,8 @@
 (() => {
   'use strict';
   const $ = id => document.getElementById(id);
-  function loadTradingViewChart() {
-    const host = $('tvChartContainer');
-    if (!host) return;
-    const symbol = $('marketSymbol')?.value || 'OANDA:EURUSD';
-    const interval = ({'1m':'1','5m':'5','15m':'15','1h':'60'})[state.timeframe] || '1';
-    host.replaceChildren();
-    const container = document.createElement('div');
-    container.className = 'tradingview-widget-container';
-    container.style.cssText = 'width:100%;height:100%';
-    const widget = document.createElement('div');
-    widget.className = 'tradingview-widget-container__widget';
-    widget.style.cssText = 'width:100%;height:100%';
-    container.appendChild(widget);
-    const script = document.createElement('script');
-    script.type = 'text/javascript';
-    script.src = 'https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js';
-    script.async = true;
-    script.textContent = JSON.stringify({
-      autosize: true, symbol, interval, timezone: 'Etc/UTC',
-      theme: 'light', style: '1', locale: 'en',
-      allow_symbol_change: false, calendar: false, details: false,
-      hide_side_toolbar: true, hide_top_toolbar: false,
-      hide_legend: false, hide_volume: false, save_image: false,
-      support_host: 'https://www.tradingview.com'
-    });
-    container.appendChild(script);
-    host.appendChild(container);
-  }
   const state = {
-    balance: 100000, savingsBalanceKes: 0, savingsLedger: [], depositRequests: [], userId: null, accountMode: 'demo', price: 128.45, start: 128.45, candles: [],
+    balance: 100000, savingsBalanceKes: 0, savingsLedger: [], depositRequests: [], userId: null, accountMode: 'demo', price: 1.08, start: 1.08, candles: [], sourceBars: [],
     currency: 'USD', dark: false, trades: [], timeframe: '1m',
     candleStarted: Date.now(), momentum: 0
   };
@@ -81,28 +53,59 @@
       paintBalance();
     }
   };
+  const pairBases = {
+    'OANDA:EURUSD': 1.08, 'OANDA:GBPUSD': 1.27, 'OANDA:USDJPY': 150.0,
+    'OANDA:AUDUSD': 0.65, 'OANDA:USDCAD': 1.36, 'OANDA:USDCHF': 0.88,
+    'OANDA:NZDUSD': 0.59
+  };
+  function pairPrecision() {
+    return ( $('marketSymbol')?.value || 'OANDA:EURUSD').includes('JPY') ? 3 : 5;
+  }
   function makeHistory() {
-    let price = state.price;
+    const base = pairBases[$('marketSymbol')?.value || 'OANDA:EURUSD'] || 1.08;
+    const minute = 60000;
     const now = Date.now();
-    const duration = durations[state.timeframe];
-    state.candles = [];
-    for (let i = 59; i >= 0; i--) {
+    const currentMinute = Math.floor(now / minute) * minute;
+    let price = base;
+    state.sourceBars = [];
+    for (let i = 1440; i >= 1; i--) {
       const open = price;
-      let high = price, low = price;
-      for (let j = 0; j < 8; j++) {
-        price = Math.max(1, price + rand(-0.12, 0.12));
-        high = Math.max(high, price);
-        low = Math.min(low, price);
-      }
-      state.candles.push({
-        time: now - (i + 1) * duration, open, high, low,
-        close: price, volume: Math.round(rand(80, 900))
+      const volatility = base * 0.00042;
+      const drift = rand(-volatility, volatility);
+      const close = Math.max(base * 0.5, open + drift);
+      const high = Math.max(open, close) + rand(0, volatility * 0.45);
+      const low = Math.min(open, close) - rand(0, volatility * 0.45);
+      state.sourceBars.push({
+        time: currentMinute - i * minute,
+        open, high, low, close, volume: Math.round(rand(30, 500))
       });
+      price = close;
     }
     state.price = price;
-    state.start = state.candles[0].open;
-    state.candleStarted = now;
-    state.candles.push({ time: now, open: price, high: price, low: price, close: price, volume: 0 });
+    state.start = price;
+    state.candleStarted = currentMinute;
+    state.sourceBars.push({
+      time: currentMinute, open: price, high: price, low: price, close: price, volume: 0
+    });
+    state.momentum = 0;
+    updateCandles();
+  }
+  function updateCandles() {
+    const interval = durations[state.timeframe];
+    const grouped = new Map();
+    state.sourceBars.forEach(bar => {
+      const bucket = Math.floor(bar.time / interval) * interval;
+      const existing = grouped.get(bucket);
+      if (!existing) {
+        grouped.set(bucket, { time: bucket, open: bar.open, high: bar.high, low: bar.low, close: bar.close, volume: bar.volume });
+      } else {
+        existing.high = Math.max(existing.high, bar.high);
+        existing.low = Math.min(existing.low, bar.low);
+        existing.close = bar.close;
+        existing.volume += bar.volume;
+      }
+    });
+    state.candles = Array.from(grouped.values()).slice(-160);
   }
   function draw() {
     const canvas = $('marketChart');
@@ -117,57 +120,73 @@
       canvas.height = pixelHeight;
     }
     const ctx = canvas.getContext('2d');
+    if (!ctx) return;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     const w = rect.width, h = rect.height;
-    const left = 7, right = 53, top = 12, bottom = 17;
-    const plotW = w - left - right, plotH = h - top - bottom;
-    const visible = state.candles.slice(-48);
+    const left = 10, right = 66, top = 16, bottom = 30;
+    const plotW = Math.max(20, w - left - right), plotH = Math.max(20, h - top - bottom);
+    const visible = state.candles.slice(-64);
     if (!visible.length) return;
     const rawLow = Math.min(...visible.map(c => c.low));
     const rawHigh = Math.max(...visible.map(c => c.high));
-    const pad = Math.max((rawHigh - rawLow) * 0.1, 0.12);
+    const precision = pairPrecision();
+    const pad = Math.max((rawHigh - rawLow) * 0.12, state.price * 0.00012);
     const min = rawLow - pad, max = rawHigh + pad, range = max - min || 1;
     const y = value => top + (max - value) / range * plotH;
+    const darkBg = '#0b1220', grid = '#202c3c', muted = '#8291a5', textColor = '#cbd5e1';
     ctx.clearRect(0, 0, w, h);
-    const dark = document.body.classList.contains('dark');
-    ctx.font = '10px system-ui';
+    ctx.fillStyle = darkBg;
+    ctx.fillRect(0, 0, w, h);
+    ctx.font = '10px system-ui, sans-serif';
     ctx.lineWidth = 1;
-    ctx.strokeStyle = dark ? '#35434e' : '#e9edf0';
-    ctx.fillStyle = dark ? '#9eabb5' : '#8b969f';
+    ctx.strokeStyle = grid;
+    ctx.fillStyle = muted;
     for (let i = 0; i <= 4; i++) {
       const yy = top + plotH * i / 4;
       ctx.beginPath(); ctx.moveTo(left, yy); ctx.lineTo(left + plotW, yy); ctx.stroke();
-      ctx.fillText((max - range * i / 4).toFixed(2), left + plotW + 6, yy + 3);
+      ctx.fillText((max - range * i / 4).toFixed(precision), left + plotW + 7, yy + 3);
     }
     const slot = plotW / visible.length;
-    const bodyW = Math.max(3, Math.min(11, slot * 0.62));
+    const bodyW = Math.max(2, Math.min(12, slot * 0.66));
     visible.forEach((c, i) => {
       const x = left + i * slot + slot / 2;
       const up = c.close >= c.open;
-      const color = up ? '#159b70' : '#d64c56';
+      const color = up ? '#16c784' : '#ea3943';
       ctx.strokeStyle = color;
-      ctx.lineWidth = Math.max(1, Math.min(2, slot * 0.12));
+      ctx.lineWidth = Math.max(1, Math.min(2, slot * 0.15));
       ctx.beginPath(); ctx.moveTo(x, y(c.high)); ctx.lineTo(x, y(c.low)); ctx.stroke();
-      const topY = Math.min(y(c.open), y(c.close));
-      const bodyH = Math.max(1.5, Math.abs(y(c.open) - y(c.close)));
+      const bodyTop = Math.min(y(c.open), y(c.close));
+      const bodyHeight = Math.max(1.5, Math.abs(y(c.open) - y(c.close)));
       ctx.fillStyle = color;
-      ctx.fillRect(x - bodyW / 2, topY, bodyW, bodyH);
+      ctx.fillRect(x - bodyW / 2, bodyTop, bodyW, bodyHeight);
     });
     const last = visible[visible.length - 1];
     const currentY = y(state.price);
     ctx.save();
     ctx.setLineDash([4, 4]);
-    ctx.strokeStyle = '#8293a1';
+    ctx.strokeStyle = '#93a4b8';
     ctx.beginPath(); ctx.moveTo(left, currentY); ctx.lineTo(left + plotW, currentY); ctx.stroke();
     ctx.restore();
-    $('currentPrice').textContent = state.price.toFixed(3);
-    const change = (state.price / state.start - 1) * 100;
-    $('priceChange').textContent = (change >= 0 ? '+' : '') + change.toFixed(2) + '%';
-    $('priceChange').style.color = change >= 0 ? '#159b70' : '#d64c56';
-    $('candleOpen').textContent = last.open.toFixed(3);
-    $('candleHigh').textContent = last.high.toFixed(3);
-    $('candleLow').textContent = last.low.toFixed(3);
-    $('candleClose').textContent = last.close.toFixed(3);
+    ctx.fillStyle = textColor;
+    const labelCount = Math.min(5, visible.length);
+    for (let i = 0; i < labelCount; i++) {
+      const index = Math.round(i * (visible.length - 1) / Math.max(1, labelCount - 1));
+      const x = left + index * slot + slot / 2;
+      const date = new Date(visible[index].time);
+      const label = state.timeframe === '1h' ? date.toLocaleDateString('en-GB', {day:'2-digit',month:'short'}) : date.toLocaleTimeString('en-GB', {hour:'2-digit',minute:'2-digit'});
+      ctx.fillText(label, Math.max(left, Math.min(x - 15, left + plotW - 35)), h - 9);
+    }
+    const priceText = state.price.toFixed(precision);
+    const priceNode = $('currentPrice');
+    if (priceNode) priceNode.textContent = priceText;
+    const change = state.start ? (state.price / state.start - 1) * 100 : 0;
+    const changeNode = $('priceChange');
+    if (changeNode) {
+      changeNode.textContent = (change >= 0 ? '+' : '') + change.toFixed(2) + '%';
+      changeNode.style.color = change >= 0 ? '#16c784' : '#ea3943';
+    }
+    const fields = { candleOpen: last.open, candleHigh: last.high, candleLow: last.low, candleClose: last.close };
+    Object.entries(fields).forEach(([id, value]) => { const node = $(id); if (node) node.textContent = value.toFixed(precision); });
   }
   function tick() {
     const now = Date.now();
@@ -179,30 +198,20 @@
     const gentleDrift = Math.sin(now / 11000) * 0.012;
     state.price = Math.max(1, previous + microMove + gentleDrift);
 
-    let candle = state.candles[state.candles.length - 1];
-    const candleDuration = durations[state.timeframe];
-
-    // Keep forming the current candle until its selected timeframe has elapsed.
-    if (now - state.candleStarted >= candleDuration) {
-      candle.close = previous;
-      state.candleStarted += candleDuration;
-      if (now - state.candleStarted >= candleDuration) state.candleStarted = now;
-      candle = {
-        time: state.candleStarted,
-        open: previous,
-        high: Math.max(previous, state.price),
-        low: Math.min(previous, state.price),
-        close: state.price,
-        volume: 1
-      };
-      state.candles.push(candle);
-      if (state.candles.length > 140) state.candles.shift();
+    const minute = 60000;
+    const bucket = Math.floor(now / minute) * minute;
+    let candle = state.sourceBars[state.sourceBars.length - 1];
+    if (!candle || candle.time !== bucket) {
+      candle = { time: bucket, open: previous, high: Math.max(previous, state.price), low: Math.min(previous, state.price), close: state.price, volume: 1 };
+      state.sourceBars.push(candle);
+      if (state.sourceBars.length > 1440) state.sourceBars.shift();
     } else {
       candle.close = state.price;
       candle.high = Math.max(candle.high, state.price);
       candle.low = Math.min(candle.low, state.price);
       candle.volume++;
     }
+    updateCandles();
     draw();
   }
   function setTimeframe(tf) {
@@ -211,8 +220,7 @@
     document.querySelectorAll('.timeframe').forEach(button => {
       button.classList.toggle('active', button.dataset.timeframe === tf);
     });
-    const interval = { '1m': '1', '5m': '5', '15m': '15', '1h': '60' }[tf];
-    loadTradingViewChart();
+    updateCandles();
     draw();
   }
   function navigate(page) {
@@ -271,8 +279,9 @@
   $('profileShortcut').addEventListener('click', () => navigate('profile'));
   $('marketSymbol').addEventListener('change', event => {
     const symbol = event.target.value;
-    loadTradingViewChart();
-    $('marketSymbolLabel').textContent = symbol;
+    $('marketSymbolLabel').textContent = symbol.replace('OANDA:', '').replace(/([A-Z]{3})([A-Z]{3})/, '$1/$2');
+    makeHistory();
+    draw();
   });
   $('accountModeToggle').addEventListener('click', () => setAccountMode(state.accountMode === 'demo' ? 'live' : 'demo'));
   $('refreshSavings').addEventListener('click', refreshSavings);
@@ -310,7 +319,6 @@
   });
   syncTradeCurrency(false);
   makeHistory();
-  loadTradingViewChart();
   paintBalance();
   renderLiveAccount();
   draw();
@@ -376,8 +384,8 @@
     $('tradePage').querySelector('.page-heading .muted').textContent = live
       ? 'Live account view. Your confirmed savings balance is shown below.'
       : 'Explore the simulated market with virtual funds.';
-    $('marketChart').setAttribute('aria-label', 'TradingView OANDA live forex candlestick chart');
-    $('tradePage').querySelector('.market-head .demo-pill').textContent = 'LIVE FOREX FEED';
+    $('marketChart').setAttribute('aria-label', 'Simulated Forex candlestick chart');
+    $('tradePage').querySelector('.market-head .demo-pill').textContent = 'SIMULATED DATA';
     $('tradePage').querySelector('.trade-title h2').textContent = live ? 'Live trading' : 'Place a demo trade';
     $('tradePage').querySelector('.trade-title .muted').textContent = live
       ? 'Live orders are not enabled yet. Your savings remain separate.'
@@ -390,7 +398,7 @@
     $('depositButton').hidden = !live;
     $('riskNote').textContent = live
       ? 'Live savings are separate. Broker execution is not connected; BUY and SELL remain disabled.'
-      : 'Forex prices are streamed by TradingView for chart viewing. Demo order execution is paused until it is connected to this feed.';
+      : 'The chart uses simulated Forex prices only. Demo prices are not live market quotes.';
     $('tradeMessage').textContent = live ? 'Live trading is not connected yet. Use DEPOSIT to view contribution information.' : '';
     document.querySelectorAll('.nav-link').forEach(button => button.classList.toggle('active', button.dataset.page === (live ? 'live' : 'trade')));
     if (live) refreshSavings();
@@ -402,7 +410,8 @@
   });
   setAccountMode(savedMode === 'live' ? 'live' : 'demo');
   draw();
-  // The visible chart is now hosted by TradingView; do not run the old synthetic candle loop.
+  // Generate continuous virtual OHLC updates; no external chart feed is required.
+  setInterval(tick, 500);
   window.addEventListener('resize', () => requestAnimationFrame(draw));
   document.addEventListener('visibilitychange', () => { if (!document.hidden) requestAnimationFrame(draw); });
   if ('ResizeObserver' in window) { const chart = $('marketChart'); if (chart) new ResizeObserver(() => requestAnimationFrame(draw)).observe(chart); }

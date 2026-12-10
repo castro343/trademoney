@@ -16,7 +16,7 @@ function makeHistory(){
  state.candles.push({time:now,open:p,high:p,low:p,close:p,volume:0});
 }
 const money=n=>symbols[state.currency]+' '+(n/rates[state.currency]).toLocaleString('en-KE',{minimumFractionDigits:2,maximumFractionDigits:2});
-function paintBalance(){$('mainBalance').textContent=money(state.balance);$('sideBalance').textContent=money(state.balance)}
+function paintBalance(){$('mainBalance').textContent=money(state.balance);$('sideBalance').textContent=money(state.balance)}\nwindow.setTrademoneyDemoBalance=amount=>{const n=Number(amount);if(Number.isFinite(n)&&n>=0){state.balance=n;paintBalance()}};
 function draw(){
  const c=$('marketChart');if(!c)return;
  const rect=c.getBoundingClientRect();if(!rect.width||!rect.height)return;

@@ -38,7 +38,20 @@
   <div class="balance-strip"><div><small>AVAILABLE DEMO FUNDS</small><strong id="mainBalance">KSh 1,000.00</strong></div><span class="market-state"><i></i> SIMULATED MARKET LIVE</span></div>
   <div class="market-card">
     <div class="market-head"><div><span class="asset-label">SIMULATED ASSET</span><h2>TMX / KES <span class="demo-pill">DEMO</span></h2></div><div class="price-box"><strong id="currentPrice">128.450</strong><span id="priceChange">+0.00%</span></div></div>
-    <div class="chart-wrap"><canvas id="marketChart" aria-label="Live simulated price chart"></canvas></div>
+    <div class="chart-tools" aria-label="Chart timeframe">
+      <div class="timeframe-buttons">
+        <button class="timeframe active" data-timeframe="1m" type="button">1m</button>
+        <button class="timeframe" data-timeframe="5m" type="button">5m</button>
+        <button class="timeframe" data-timeframe="15m" type="button">15m</button>
+        <button class="timeframe" data-timeframe="1h" type="button">1h</button>
+      </div>
+      <span class="chart-type-label"><i></i> CANDLESTICK</span>
+    </div>
+    <div class="candle-stats" id="candleStats">
+      <span>O <b id="candleOpen">—</b></span><span>H <b id="candleHigh">—</b></span>
+      <span>L <b id="candleLow">—</b></span><span>C <b id="candleClose">—</b></span>
+    </div>
+    <div class="chart-wrap"><canvas id="marketChart" aria-label="Live simulated candlestick price chart"></canvas></div>
     <div class="chart-foot"><span>Live simulated price</span><span>1m · Continuous demo feed</span></div>
   </div>
   <div class="trade-card">

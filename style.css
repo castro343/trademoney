@@ -98,3 +98,10 @@ body.dark .market-symbol-row select{background:#202c36;border-color:#46535e;colo
 .candle-stats[hidden]{display:none!important}
 .market-symbol-row select{width:min(100%,360px)}
 @media(max-width:760px){.chart-wrap{height:390px;min-height:340px}.chart-wrap tv-advanced-chart{min-height:340px}}
+
+/* Isolated official TradingView iframe chart */
+.chart-wrap{height:440px;min-height:360px;width:100%;overflow:hidden;position:relative}
+.tv-chart-container,.tv-chart-container .tradingview-widget-container,.tv-chart-container__widget{display:block;width:100%;height:100%;min-height:360px}
+.tv-chart-container .tradingview-widget-container__widget iframe{width:100%!important;height:100%!important;border:0}
+.tv-chart-loading{height:100%;min-height:360px;display:grid;place-items:center;color:#7b8791;font-size:12px}
+@media(max-width:760px){.chart-wrap{height:390px;min-height:340px}.tv-chart-container,.tv-chart-container .tradingview-widget-container,.tv-chart-container__widget,.tv-chart-loading{min-height:340px}}

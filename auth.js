@@ -4,6 +4,7 @@
   const SUPABASE_KEY = 'sb_publishable_NO7191JC17Hgf505puAR0Q_cFLOTd1q';
   const TERMS_VERSION = '2026-12-10-v1';
   const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  window.trademoneySupabase = supabase;
   const $ = id => document.getElementById(id);
   const gate = $('authGate');
   const form = $('authForm');
@@ -34,6 +35,7 @@
     const email = session.user.email || 'Member';
     const avatar = $('profileShortcut');
     if (avatar) avatar.textContent = email.slice(0, 1).toUpperCase();
+    window.dispatchEvent(new CustomEvent('trademoney:session', { detail: { user: session.user } }));
   }
 
   $('switchAuth').addEventListener('click', () => showMode(mode === 'register' ? 'login' : 'register'));

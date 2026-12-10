@@ -257,7 +257,7 @@
   paintBalance();
   renderLiveAccount();
   draw();
-  const savedMode = (() => { try { return localStorage.getItem('trademoney_account_mode'); } catch (_) { return null; } 
+  const savedMode = (() => { try { return localStorage.getItem('trademoney_account_mode'); } catch (_) { return null; } })();
   async function refreshMemberData(user) {
     if (!user || !window.trademoneySupabase) return;
     state.userId = user.id;
@@ -317,9 +317,8 @@
     if (live) refreshSavings();
   }
   window.addEventListener('trademoney:session', event => refreshMemberData(event.detail && event.detail.user));
-
-})();
   setAccountMode(savedMode === 'live' ? 'live' : 'demo');
+  draw();
   setInterval(tick, 1200);
   window.addEventListener('resize', draw);
 })();

@@ -62,11 +62,11 @@
 <header class="topbar">
   <button class="menu-button" id="menuToggle" aria-label="Open menu">☰</button>
   <a class="brand" href="#" aria-label="TRADEMONEY home">TRADE<span>MONEY</span></a>
-  <div class="top-actions"><span class="demo-tag">DEMO ACCOUNT</span><button class="avatar" id="profileShortcut" aria-label="Profile">U</button></div>
+  <div class="top-actions"><button class="demo-tag mode-toggle" id="accountModeToggle" type="button">SWITCH TO LIVE</button><button class="avatar" id="profileShortcut" aria-label="Profile">U</button></div>
 </header>
 <div class="layout">
 <aside class="sidebar" id="sidebar">
-  <div class="account-card"><small>DEMO BALANCE</small><strong id="sideBalance">KSh 1,000.00</strong><span>Practice account</span></div>
+  <div class="account-card"><small id="sideAccountLabel">DEMO BALANCE</small><strong id="sideBalance">KSh 1,000.00</strong><span id="sideAccountHint">Practice account</span></div>
   <nav>
     <button class="nav-link active" data-page="trade">▦ <span>Trading</span></button>
     <button class="nav-link" data-page="profile">◉ <span>Profile</span></button>
@@ -84,7 +84,7 @@
 <section id="tradePage" class="page active">
   <div class="page-heading"><div><p class="eyebrow">MARKET PRACTICE</p><h1>Trading</h1><p class="muted">Explore the market with virtual funds.</p></div>
   <label class="currency-label">Display currency<select id="currency"><option value="KES">KES · KSh</option><option value="USD" selected>USD · $</option><option value="EUR">EUR · €</option></select></label></div>
-  <div class="balance-strip"><div><small>AVAILABLE DEMO FUNDS</small><strong id="mainBalance">KSh 1,000.00</strong></div><span class="market-state"><i></i> SIMULATED MARKET LIVE</span></div>
+  <div class="balance-strip"><div><small id="balanceLabel">AVAILABLE DEMO FUNDS</small><strong id="mainBalance">KSh 1,000.00</strong></div><span class="market-state"><i></i> SIMULATED MARKET LIVE</span></div>
   <div class="market-card">
     <div class="market-head"><div><span class="asset-label">SIMULATED ASSET</span><h2>TMX / USD <span class="demo-pill">DEMO</span></h2></div><div class="price-box"><strong id="currentPrice">128.450</strong><span id="priceChange">+0.00%</span></div></div>
     <div class="chart-tools" aria-label="Chart timeframe">
@@ -114,8 +114,16 @@
     <div id="tradeMessage" class="trade-message" role="status"></div>
   </div>
 </section>
+
+<section id="liveAccountPage" class="page">
+  <div class="page-heading"><div><p class="eyebrow">MEMBER SAVINGS</p><h1>Live account</h1><p class="muted">Your real contributions, separate from demo trading.</p></div><span class="live-pill">LIVE SAVINGS</span></div>
+  <div class="live-balance-card"><div><small>CONFIRMED SAVINGS BALANCE</small><strong id="liveBalance">KSh 0.00</strong><p>Only verified ledger entries are included.</p></div><span class="live-lock">KES</span></div>
+  <div class="live-info-card"><h2>Your savings are protected from demo trading</h2><p>Demo profits and losses never change this balance. A deposit appears here only after payment verification and confirmation by the authorised administrator.</p></div>
+  <div class="simple-card live-activity"><div class="live-activity-head"><h2>Confirmed activity</h2><button id="refreshSavings" type="button">Refresh</button></div><div id="liveActivity"><p>No confirmed savings activity yet. Your live balance is KSh 0.00.</p></div></div>
+  <div class="simple-card live-activity"><h2>Deposit requests</h2><div id="depositRequests"><p>No deposit requests yet.</p></div><p class="live-warning">Deposits are not yet connected to M-Pesa. Do not send money until the official Till number and verified payment flow are published.</p></div>
+</section>
 <section id="otherPage" class="page"><div class="page-heading"><div><p class="eyebrow">ACCOUNT</p><h1 id="otherTitle">Profile</h1><p class="muted" id="otherSubtitle">Your account information.</p></div></div><div class="simple-card" id="otherContent"></div></section>
-<footer>TRADEMONEY · DEMO ENVIRONMENT <span>Virtual funds only</span></footer>
+<footer>TRADEMONEY · MEMBER SAVINGS <span>Demo funds are virtual · Live balance uses confirmed savings only</span></footer>
 </main>
 </div>
 <div class="mobile-backdrop" id="backdrop"></div>

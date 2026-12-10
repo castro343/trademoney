@@ -8,6 +8,7 @@
 <title>TRADEMONEY — Member Savings</title>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="auth.css">
+<script type="module" src="https://widgets.tradingview-widget.com/w/en/tv-advanced-chart.js"></script>
 <script defer src="script.js?v=account-candle-fix-20261210"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script defer src="auth.js"></script>
@@ -85,9 +86,10 @@
 <section id="tradePage" class="page active">
   <div class="page-heading"><div><p class="eyebrow">MARKET PRACTICE</p><h1>Trading</h1><p class="muted">Explore the market with virtual funds.</p></div>
   <label class="currency-label">Display currency<select id="currency"><option value="KES">KES · KSh</option><option value="USD" selected>USD · $</option><option value="EUR">EUR · €</option></select></label></div>
-  <div class="balance-strip"><div><small id="balanceLabel">AVAILABLE DEMO FUNDS</small><strong id="mainBalance">KSh 1,000.00</strong></div><span class="market-state"><i></i> SIMULATED MARKET · MOVING</span></div>
+  <div class="balance-strip"><div><small id="balanceLabel">AVAILABLE DEMO FUNDS</small><strong id="mainBalance">KSh 1,000.00</strong></div><span class="market-state"><i></i> TRADINGVIEW MARKET DATA</span></div>
   <div class="market-card">
-    <div class="market-head"><div><span class="asset-label">SIMULATED ASSET</span><h2>TMX / USD <span class="demo-pill">DEMO</span></h2></div><div class="price-box"><strong id="currentPrice">128.450</strong><span id="priceChange">+0.00%</span></div></div>
+    <div class="market-head"><div><span class="asset-label">SELECTED MARKET</span><h2><span id="marketSymbolLabel">NASDAQ:AAPL</span> <span class="demo-pill">DATA FEED</span></h2></div><div class="price-box"><strong id="currentPrice">128.450</strong><span id="priceChange">+0.00%</span></div></div>
+    <div class="market-symbol-row"><label for="marketSymbol">Market</label><select id="marketSymbol"><optgroup label="US stocks"><option value="NASDAQ:AAPL" selected>NASDAQ · Apple (AAPL)</option><option value="NASDAQ:MSFT">NASDAQ · Microsoft (MSFT)</option><option value="NASDAQ:NVDA">NASDAQ · NVIDIA (NVDA)</option><option value="NASDAQ:AMZN">NASDAQ · Amazon (AMZN)</option><option value="NYSE:TSLA">NASDAQ · Tesla (TSLA)</option><option value="AMEX:SPY">NYSE Arca · S&amp;P 500 ETF (SPY)</option></optgroup><optgroup label="Forex"><option value="FX:EURUSD">EUR / USD</option><option value="FX:GBPUSD">GBP / USD</option><option value="FX:USDJPY">USD / JPY</option><option value="OANDA:EURUSD">OANDA · EUR / USD</option></optgroup><optgroup label="Crypto"><option value="BINANCE:BTCUSDT">Binance · BTC / USDT</option><option value="BINANCE:ETHUSDT">Binance · ETH / USDT</option><option value="BINANCE:SOLUSDT">Binance · SOL / USDT</option></optgroup><optgroup label="Indices &amp; futures"><option value="NASDAQ:NDX">NASDAQ 100</option><option value="CME_MINI:ES1!">E-mini S&amp;P 500</option><option value="TVC:SPX">S&amp;P 500 Index</option></optgroup></select></div>
     <div class="chart-tools" aria-label="Chart timeframe">
       <div class="timeframe-buttons">
         <button class="timeframe active" data-timeframe="1m" type="button">1m</button>
@@ -95,24 +97,24 @@
         <button class="timeframe" data-timeframe="15m" type="button">15m</button>
         <button class="timeframe" data-timeframe="1h" type="button">1h</button>
       </div>
-      <span class="chart-type-label"><i></i> CANDLESTICK</span>
+      <span class="chart-type-label"><i></i> LIVE CHART</span>
     </div>
     <div class="candle-stats" id="candleStats">
       <span>O <b id="candleOpen">—</b></span><span>H <b id="candleHigh">—</b></span>
       <span>L <b id="candleLow">—</b></span><span>C <b id="candleClose">—</b></span>
     </div>
-    <div class="chart-wrap"><canvas id="marketChart" aria-label="Live simulated candlestick price chart"></canvas></div>
-    <div class="chart-foot"><span>Live simulated price</span><span>1m · Continuous demo feed</span></div>
+    <div class="chart-wrap"><tv-advanced-chart id="tvChart" symbol="NASDAQ:AAPL" interval="1" theme="light" autosize></tv-advanced-chart><canvas id="marketChart" aria-hidden="true" hidden></canvas></div>
+    <div class="chart-foot"><span>Market data and chart by TradingView</span><span>Venue data may be delayed</span></div>
   </div>
   <div class="trade-card">
-    <div class="trade-title"><div><h2>Place a demo trade</h2><p class="muted">Choose a virtual stake from $100 to $100,000.</p></div><span class="practice-label">PRACTICE</span></div>
+    <div class="trade-title"><div><h2>Place a demo trade</h2><p class="muted">Virtual orders are paused while the chart feed is being connected to the practice engine.</p></div><span class="practice-label">PRACTICE</span></div>
     <label class="amount-label" for="tradeAmount">Trade amount <span id="amountHint">USD</span></label>
     <div class="amount-control"><span id="amountPrefix">$</span><input id="tradeAmount" type="number" min="100" max="100000" step="100" value="100" inputmode="numeric"></div>
     <input id="amountRange" class="range" type="range" min="100" max="100000" step="100" value="100">
     <div class="range-labels"><span id="amountMinLabel">$100</span><span id="amountMaxLabel">$100,000</span></div>
-    <div class="trade-buttons"><button id="buyButton" class="buy-button" type="button">BUY <small>Price may rise</small></button><button id="sellButton" class="sell-button" type="button">SELL <small>Price may fall</small></button></div>
+    <div class="trade-buttons"><button id="buyButton" class="buy-button" type="button" disabled>BUY <small>Temporarily unavailable</small></button><button id="sellButton" class="sell-button" type="button" disabled>SELL <small>Temporarily unavailable</small></button></div>
     <button id="depositButton" class="deposit-button" type="button" hidden>DEPOSIT</button>
-    <p class="risk-note" id="riskNote">Demo only: no real orders are placed and virtual funds have no cash value.</p>
+    <p class="risk-note" id="riskNote">Market chart is supplied by TradingView. Virtual order execution is paused until it uses the same verified market feed.</p>
     <div id="tradeMessage" class="trade-message" role="status"></div>
   </div>
 </section>

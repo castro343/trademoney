@@ -160,6 +160,7 @@
     draw();
   }
   function navigate(page) {
+    if (page === 'live') { setAccountMode('live'); $('sidebar').classList.remove('open'); $('backdrop').classList.remove('show'); return; }
     $('sidebar').classList.remove('open');
     $('backdrop').classList.remove('show');
     document.querySelectorAll('.nav-link').forEach(button => {
@@ -312,7 +313,7 @@
     $('sideAccountHint').textContent = live ? 'Confirmed member savings' : 'Practice account';
     $('sideBalance').textContent = live ? kesMoney(state.savingsBalanceKes) : money(state.balance);
     $('balanceLabel').textContent = 'AVAILABLE DEMO FUNDS';
-    document.querySelectorAll('.nav-link').forEach(button => button.classList.toggle('active', !live && button.dataset.page === 'trade'));
+    document.querySelectorAll('.nav-link').forEach(button => button.classList.toggle('active', button.dataset.page === (live ? 'live' : 'trade')));
     if (live) refreshSavings();
   }
   window.addEventListener('trademoney:session', event => refreshMemberData(event.detail && event.detail.user));

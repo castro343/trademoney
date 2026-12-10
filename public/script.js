@@ -133,7 +133,7 @@
     $('candleClose').textContent = last.close.toFixed(3);
   }
   function tick() {
-    state.price = Math.max(1, state.price + rand(-0.19, 0.19) + Math.sin(Date.now() / 13000) * 0.025);
+    state.price = Math.max(1, state.price + rand(-0.38, 0.38) + Math.sin(Date.now() / 7000) * 0.045);
     const candle = state.candles[state.candles.length - 1];
     if (Date.now() - state.candleStarted >= durations[state.timeframe]) {
       state.candleStarted = Date.now();
@@ -160,36 +160,32 @@
     draw();
   }
   function navigate(page) {
-    if (page === 'live') { setAccountMode('live'); $('sidebar').classList.remove('open'); $('backdrop').classList.remove('show'); return; }
-    $('sidebar').classList.remove('open');
-    $('backdrop').classList.remove('show');
-    document.querySelectorAll('.nav-link').forEach(button => {
-      button.classList.toggle('active', button.dataset.page === page);
-    });
-    if (page === 'trade') { if (state.accountMode === 'live') setAccountMode('demo'); return; }
+    if (page === 'live') { setAccountMode('live'); closeSidebar(); return; }
+    if (page === 'trade') { setAccountMode('demo'); closeSidebar(); return; }
+    closeSidebar();
+    document.querySelectorAll('.nav-link').forEach(button => button.classList.toggle('active', button.dataset.page === page));
     $('tradePage').classList.remove('active');
     $('liveAccountPage').classList.remove('active');
     $('otherPage').classList.add('active');
     const content = {
       profile: ['Profile', 'Your member account overview.',
         '<p><strong>Account type:</strong> ' + (state.accountMode === 'live' ? 'Live savings' : 'Demo practice') + '</p><p><strong>' + (state.accountMode === 'live' ? 'Confirmed savings:' : 'Virtual balance:') + '</strong> ' + (state.accountMode === 'live' ? kesMoney(state.savingsBalanceKes) : money(state.balance)) + '</p><p>Demo funds and actual savings are kept completely separate.</p>'],
-      deposit: ['Deposit', 'Savings contributions',
-        '<p>Real deposits are not enabled yet. Do not send money until verified payment instructions are published.</p><p>Your demo balance is virtual and cannot be withdrawn.</p>'],
-      withdraw: ['Withdraw', 'Withdrawal information',
-        '<p>Withdrawals are not enabled yet. The group withdrawal policy must be published before contributions are accepted.</p>'],
-      history: ['History', 'Your recent demo trades',
-        '<div id="historyList">' + (state.trades.length ? state.trades.slice().reverse().map(t =>
-          '<p><strong>' + t.side + '</strong> · ' + money(t.amount) + ' · ' + t.time + '</p>').join('') : '<p>No demo trades yet.</p>') + '</div>'],
+      deposit: ['Deposit', 'Savings contributions', '<p>Real deposits are not enabled yet. Do not send money until verified payment instructions are published.</p><p>Your demo balance is virtual and cannot be withdrawn.</p>'],
+      withdraw: ['Withdraw', 'Withdrawal information', '<p>Withdrawals are not enabled yet. The group withdrawal policy must be published before contributions are accepted.</p>'],
+      history: ['History', 'Your recent demo trades', '<div id="historyList">' + (state.trades.length ? state.trades.slice().reverse().map(t => '<p><strong>' + t.side + '</strong> · ' + money(t.amount) + ' · ' + t.time + '</p>').join('') : '<p>No demo trades yet.</p>') + '</div>'],
       referrals: ['Referrals', 'Referral programme', '<p>Referral tracking will be added later.</p>'],
       support: ['Support', 'Help and support', '<p>Support messaging is not connected yet. Never share passwords, PINs or payment credentials.</p>'],
       bonus: ['Bonus', 'Demo rewards', '<p>No cash bonus is active. Any future promotional credit will be clearly labelled.</p>'],
-      guide: ['How to trade', 'Practice mode guide',
-        '<ol><li>Choose a demo stake between $100 and $100,000.</li><li>Select BUY if you think the simulated price will rise, or SELL if you think it will fall.</li><li>Trades are virtual and recorded only in this browser session.</li><li>The chart displays simulated price movement, not a real market feed.</li></ol>']
+      guide: ['How to trade', 'Practice mode guide', '<ol><li>Choose a demo stake between $100 and $100,000.</li><li>Use BUY or SELL to practise with virtual funds only.</li><li>Switch to Live Savings to view confirmed contributions.</li></ol>']
     };
     const view = content[page] || content.profile;
     $('otherTitle').textContent = view[0];
     $('otherSubtitle').textContent = view[1];
     $('otherContent').innerHTML = view[2];
+  }
+  function closeSidebar() {
+    $('sidebar')?.classList.remove('open');
+    $('backdrop')?.classList.remove('show');
   }
   function place(side) {
     if (state.accountMode !== 'demo') return;
@@ -212,9 +208,7 @@
   $('menuToggle').addEventListener('click', () => {
     $('sidebar').classList.toggle('open'); $('backdrop').classList.toggle('show');
   });
-  $('backdrop').addEventListener('click', () => {
-    $('sidebar').classList.remove('open'); $('backdrop').classList.remove('show');
-  });
+  $('backdrop').addEventListener('click', closeSidebar);
   document.querySelectorAll('.nav-link').forEach(button => {
     button.addEventListener('click', () => navigate(button.dataset.page));
   });
@@ -315,10 +309,16 @@
     $('balanceLabel').textContent = 'AVAILABLE DEMO FUNDS';
     document.querySelectorAll('.nav-link').forEach(button => button.classList.toggle('active', button.dataset.page === (live ? 'live' : 'trade')));
     if (live) refreshSavings();
+    else requestAnimationFrame(draw);
   }
-  window.addEventListener('trademoney:session', event => refreshMemberData(event.detail && event.detail.user));
+  window.addEventListener('trademoney:session', event => {
+    refreshMemberData(event.detail && event.detail.user);
+    requestAnimationFrame(() => { draw(); setTimeout(draw, 180); });
+  });
   setAccountMode(savedMode === 'live' ? 'live' : 'demo');
   draw();
-  setInterval(tick, 1200);
-  window.addEventListener('resize', draw);
+  setInterval(tick, 900);
+  window.addEventListener('resize', () => requestAnimationFrame(draw));
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) requestAnimationFrame(draw); });
+  if ('ResizeObserver' in window) { const chart = $('marketChart'); if (chart) new ResizeObserver(() => requestAnimationFrame(draw)).observe(chart); }
 })();

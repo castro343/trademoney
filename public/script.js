@@ -33,6 +33,8 @@
     range.value = input.value;
     $('amountPrefix').textContent = symbols[state.currency];
     $('amountHint').textContent = state.currency;
+    $('amountMinLabel').textContent = symbols[state.currency] + ' ' + formatNumber(min);
+    $('amountMaxLabel').textContent = symbols[state.currency] + ' ' + formatNumber(max);
   }
 
   function paintBalance() {

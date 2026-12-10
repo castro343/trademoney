@@ -10,8 +10,30 @@
   const symbols = { KES: 'KSh', USD: '$', EUR: '€' };
   const durations = { '1m': 60000, '5m': 300000, '15m': 900000, '1h': 3600000 };
   const rand = (a, b) => a + Math.random() * (b - a);
-  const money = n => symbols[state.currency] + ' ' +
-    (n / rates[state.currency]).toLocaleString('en-KE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const toDisplay = usd => usd * rates[state.currency];
+  const toUSD = displayed => displayed / rates[state.currency];
+  const formatNumber = n => Number(n).toLocaleString('en-KE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const money = usd => symbols[state.currency] + ' ' + formatNumber(toDisplay(usd));
+  function syncTradeCurrency(keepValue = true) {
+    const input = $('tradeAmount');
+    const range = $('amountRange');
+    if (!input || !range) return;
+    const usdValue = keepValue ? toUSD(Number(input.value) || 100 * rates[state.currency]) : 100;
+    const min = 100 * rates[state.currency];
+    const max = 100000 * rates[state.currency];
+    const step = 100 * rates[state.currency];
+    input.min = String(min);
+    input.max = String(max);
+    input.step = String(step);
+    range.min = String(min);
+    range.max = String(max);
+    range.step = String(step);
+    const shown = Math.max(min, Math.min(max, usdValue * rates[state.currency]));
+    input.value = String(Math.round(shown / step) * step);
+    range.value = input.value;
+    $('amountPrefix').textContent = symbols[state.currency];
+    $('amountHint').textContent = state.currency;
+  }
 
   function paintBalance() {
     $('mainBalance').textContent = money(state.balance);
@@ -166,9 +188,10 @@
     $('otherContent').innerHTML = view[2];
   }
   function place(side) {
-    const amount = Number($('tradeAmount').value);
+    const displayedAmount = Number($('tradeAmount').value);
+    const amount = toUSD(displayedAmount);
     if (!Number.isFinite(amount) || amount < 100 || amount > 100000) {
-      $('tradeMessage').textContent = 'Enter an amount from $100 to $100,000.';
+      $('tradeMessage').textContent = 'Enter an amount equivalent to USD 100–100,000.';
       return;
     }
     if (amount > state.balance) {
@@ -191,11 +214,24 @@
     button.addEventListener('click', () => navigate(button.dataset.page));
   });
   $('profileShortcut').addEventListener('click', () => navigate('profile'));
+  const savedCurrency = localStorage.getItem('trademoney_currency');
+  if (savedCurrency && rates[savedCurrency]) {
+    state.currency = savedCurrency;
+    $('currency').value = savedCurrency;
+  }
   $('currency').addEventListener('change', event => {
-    state.currency = event.target.value; paintBalance();
+    const oldRate = rates[state.currency];
+    const currentUsdAmount = (Number($('tradeAmount').value) || 100 * oldRate) / oldRate;
+    state.currency = rates[event.target.value] ? event.target.value : 'USD';
+    localStorage.setItem('trademoney_currency', state.currency);
+    syncTradeCurrency(false);
+    $('tradeAmount').value = String(Math.max(100 * rates[state.currency], Math.min(100000 * rates[state.currency], currentUsdAmount * rates[state.currency])));
+    $('amountRange').value = $('tradeAmount').value;
+    paintBalance();
+    if ($('otherPage').classList.contains('active')) navigate(document.querySelector('.nav-link.active')?.dataset.page || 'profile');
   });
   $('tradeAmount').addEventListener('input', event => {
-    const value = Math.max(100, Math.min(100000, Number(event.target.value) || 100));
+    const value = Math.max(100 * rates[state.currency], Math.min(100000 * rates[state.currency], Number(event.target.value) || 100 * rates[state.currency]));
     $('amountRange').value = value;
   });
   $('amountRange').addEventListener('input', event => {
@@ -209,6 +245,7 @@
   document.querySelectorAll('.timeframe').forEach(button => {
     button.addEventListener('click', () => setTimeframe(button.dataset.timeframe));
   });
+  syncTradeCurrency(false);
   makeHistory();
   paintBalance();
   draw();

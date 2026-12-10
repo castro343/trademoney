@@ -22,7 +22,7 @@ function navigate(page){$('sidebar').classList.remove('open');$('backdrop').clas
 function place(side){const input=$('tradeAmount'),amount=Number(input.value);if(!Number.isFinite(amount)||amount<100||amount>100000){$('tradeMessage').textContent='Enter an amount from KSh 100 to KSh 100,000.';return}if(amount>state.balance){$('tradeMessage').textContent='Not enough demo funds. Your demo balance is '+money(state.balance)+'.';return}state.balance-=amount;state.trades.push({side,amount,time:new Date().toLocaleTimeString()});paintBalance();$('tradeMessage').textContent=side+' demo position opened at '+state.price.toFixed(3)+'. Stake reserved: KSh '+amount.toFixed(2)+'.';}
 $('menuToggle').addEventListener('click',()=>{$('sidebar').classList.toggle('open');$('backdrop').classList.toggle('show')});$('backdrop').addEventListener('click',()=>{$('sidebar').classList.remove('open');$('backdrop').classList.remove('show')});
 document.querySelectorAll('.nav-link').forEach(b=>b.addEventListener('click',()=>navigate(b.dataset.page)));$('profileShortcut').addEventListener('click',()=>navigate('profile'));
-$('currency').addEventListener('change',e=>{state.currency=e.target.value;paintBalance();$('amountPrefix').textContent=symbols[state.currency];$('amountHint').textContent=state.currency});
+$('currency').addEventListener('change',e=>{state.currency=e.target.value;paintBalance()});
 $('tradeAmount').addEventListener('input',e=>{let v=Math.max(100,Math.min(100000,Number(e.target.value)||100));$('amountRange').value=v});
 $('amountRange').addEventListener('input',e=>{$('tradeAmount').value=e.target.value});
 $('buyButton').addEventListener('click',()=>place('BUY'));$('sellButton').addEventListener('click',()=>place('SELL'));

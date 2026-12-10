@@ -1,6 +1,34 @@
 (() => {
   'use strict';
   const $ = id => document.getElementById(id);
+  function loadTradingViewChart() {
+    const host = $('tvChartContainer');
+    if (!host) return;
+    const symbol = $('marketSymbol')?.value || 'OANDA:EURUSD';
+    const interval = ({'1m':'1','5m':'5','15m':'15','1h':'60'})[state.timeframe] || '1';
+    host.replaceChildren();
+    const container = document.createElement('div');
+    container.className = 'tradingview-widget-container';
+    container.style.cssText = 'width:100%;height:100%';
+    const widget = document.createElement('div');
+    widget.className = 'tradingview-widget-container__widget';
+    widget.style.cssText = 'width:100%;height:100%';
+    container.appendChild(widget);
+    const script = document.createElement('script');
+    script.type = 'text/javascript';
+    script.src = 'https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js';
+    script.async = true;
+    script.textContent = JSON.stringify({
+      autosize: true, symbol, interval, timezone: 'Etc/UTC',
+      theme: 'light', style: '1', locale: 'en',
+      allow_symbol_change: false, calendar: false, details: false,
+      hide_side_toolbar: true, hide_top_toolbar: false,
+      hide_legend: false, hide_volume: false, save_image: false,
+      support_host: 'https://www.tradingview.com'
+    });
+    container.appendChild(script);
+    host.appendChild(container);
+  }
   const state = {
     balance: 100000, savingsBalanceKes: 0, savingsLedger: [], depositRequests: [], userId: null, accountMode: 'demo', price: 128.45, start: 128.45, candles: [],
     currency: 'USD', dark: false, trades: [], timeframe: '1m',
@@ -183,7 +211,7 @@
     document.querySelectorAll('.timeframe').forEach(button => {
       button.classList.toggle('active', button.dataset.timeframe === tf);
     });
-    makeHistory();
+    loadTradingViewChart();
     draw();
   }
   function navigate(page) {
@@ -276,6 +304,7 @@
   });
   syncTradeCurrency(false);
   makeHistory();
+  loadTradingViewChart();
   paintBalance();
   renderLiveAccount();
   draw();

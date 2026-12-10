@@ -43,3 +43,30 @@ body.auth-required .topbar,body.auth-required .layout,body.auth-required .mobile
 .terms-content h3{font-size:13px;color:#17212b;margin:16px 0 5px}
 .terms-content p{margin:5px 0 10px}
 @media(max-width:480px){.auth-panel{padding:20px}.auth-panel h1{font-size:21px}.auth-gate{padding:12px}}
+
+
+/* Separate demo and live savings account modes */
+.mode-toggle{border:1px solid #64798a;cursor:pointer;font-family:inherit}
+.live-pill{font-size:10px;font-weight:850;letter-spacing:.8px;background:#e4f3eb;color:#176b43;padding:8px 11px;border-radius:5px}
+.live-balance-card{display:flex;justify-content:space-between;align-items:center;gap:18px;background:#fff;border:1px solid #dce2e7;border-radius:7px;padding:22px;margin-bottom:14px}
+.live-balance-card small{display:block;color:#667482;font-size:10px;font-weight:850;letter-spacing:.8px}
+.live-balance-card strong{display:block;font-size:30px;letter-spacing:-.7px;margin:9px 0;color:#176b43;font-variant-numeric:tabular-nums}
+.live-balance-card p,.live-info-card p{font-size:12px;color:#74818c;margin:0;line-height:1.6}
+.live-lock{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:#e4f3eb;color:#176b43;font-weight:900}
+.live-info-card{background:#f0f6f3;border:1px solid #d5e9dd;border-radius:7px;padding:17px 19px;margin-bottom:14px}
+.live-info-card h2,.live-activity h2{font-size:14px;margin:0 0 7px}
+.live-activity{margin-bottom:14px}
+.live-activity-head{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.live-activity-head button{border:1px solid #d3dce2;background:#f7f9fa;color:#263746;border-radius:5px;padding:7px 12px;font-size:11px;font-weight:750}
+.live-row{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid #edf0f2;font-size:12px}
+.live-row:last-child{border-bottom:0}
+.live-row strong{display:block;color:#263746}
+.live-row small{display:block;color:#84909a;margin-top:4px}
+.live-row .amount{font-weight:800;color:#176b43;white-space:nowrap}
+.live-warning{font-size:11px;color:#8a5a21;background:#fff7e9;padding:10px;border-radius:5px;margin:12px 0 0;line-height:1.5}
+body.dark .live-balance-card,body.dark .live-activity{background:#202c36;border-color:#35434e;color:#edf1f4}
+body.dark .live-info-card{background:#20372e;border-color:#315443}
+body.dark .live-row{border-color:#35434e}
+body.dark .live-row strong{color:#edf1f4}
+body.dark .live-activity-head button{background:#263541;border-color:#40505c;color:#edf1f4}
+@media(max-width:760px){.live-balance-card{padding:17px}.live-balance-card strong{font-size:26px}}

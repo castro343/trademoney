@@ -184,6 +184,8 @@
       button.classList.toggle('active', button.dataset.timeframe === tf);
     });
     makeHistory();
+    const interval = { '1m': '1', '5m': '5', '15m': '15', '1h': '60' }[tf];
+    $('tvChart')?.setAttribute('interval', interval);
     draw();
   }
   function navigate(page) {
@@ -240,6 +242,11 @@
     button.addEventListener('click', () => navigate(button.dataset.page));
   });
   $('profileShortcut').addEventListener('click', () => navigate('profile'));
+  $('marketSymbol').addEventListener('change', event => {
+    const symbol = event.target.value;
+    $('tvChart')?.setAttribute('symbol', symbol);
+    $('marketSymbolLabel').textContent = symbol;
+  });
   $('accountModeToggle').addEventListener('click', () => setAccountMode(state.accountMode === 'demo' ? 'live' : 'demo'));
   $('refreshSavings').addEventListener('click', refreshSavings);
   const savedCurrency = localStorage.getItem('trademoney_currency');
@@ -342,20 +349,20 @@
       ? 'Live account view. Your confirmed savings balance is shown below.'
       : 'Explore the simulated market with virtual funds.';
     $('marketChart').setAttribute('aria-label', live ? 'Live account simulated candlestick chart' : 'Demo simulated candlestick chart');
-    $('tradePage').querySelector('.market-head .demo-pill').textContent = live ? 'LIVE' : 'DEMO';
+    $('tradePage').querySelector('.market-head .demo-pill').textContent = 'DATA FEED';
     $('tradePage').querySelector('.trade-title h2').textContent = live ? 'Live trading' : 'Place a demo trade';
     $('tradePage').querySelector('.trade-title .muted').textContent = live
       ? 'Live orders are not enabled yet. Your savings remain separate.'
       : 'Choose a virtual stake from $100 to $100,000.';
     $('tradePage').querySelector('.practice-label').textContent = live ? 'LIVE ACCOUNT' : 'PRACTICE';
-    $('buyButton').disabled = live;
-    $('sellButton').disabled = live;
+    $('buyButton').disabled = true;
+    $('sellButton').disabled = true;
     $('buyButton').setAttribute('aria-disabled', String(live));
     $('sellButton').setAttribute('aria-disabled', String(live));
     $('depositButton').hidden = !live;
     $('riskNote').textContent = live
-      ? 'Live balance includes confirmed savings only. Trading is not connected; BUY and SELL are disabled.'
-      : 'Demo only: no real orders are placed and virtual funds have no cash value.';
+      ? 'Live savings are separate. Broker execution is not connected; BUY and SELL remain disabled.'
+      : 'Virtual orders are temporarily paused while the chart feed is connected to the practice engine.';
     $('tradeMessage').textContent = live ? 'Live trading is not connected yet. Use DEPOSIT to view contribution information.' : '';
     document.querySelectorAll('.nav-link').forEach(button => button.classList.toggle('active', button.dataset.page === (live ? 'live' : 'trade')));
     if (live) refreshSavings();
@@ -367,7 +374,7 @@
   });
   setAccountMode(savedMode === 'live' ? 'live' : 'demo');
   draw();
-  setInterval(tick, 450);
+  // The visible chart is now hosted by TradingView; do not run the old synthetic candle loop.
   window.addEventListener('resize', () => requestAnimationFrame(draw));
   document.addEventListener('visibilitychange', () => { if (!document.hidden) requestAnimationFrame(draw); });
   if ('ResizeObserver' in window) { const chart = $('marketChart'); if (chart) new ResizeObserver(() => requestAnimationFrame(draw)).observe(chart); }

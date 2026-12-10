@@ -12,7 +12,7 @@ body.dark .timeframe{background:#263541;border-color:#40505c;color:#b7c2ca}
 body.dark .timeframe.active{background:#dce6ed;border-color:#dce6ed;color:#17212b}
 body.dark .candle-stats b{color:#e1e8ed}
 @media(max-width:760px){.chart-wrap{height:245px}.chart-tools{margin-top:12px}.timeframe{padding:7px 10px}}
-\n
+
 body.auth-required{overflow:hidden}
 body.auth-required .topbar,body.auth-required .layout,body.auth-required .mobile-backdrop{display:none!important}
 .auth-gate{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:18px;background:radial-gradient(circle at 15% 10%,#243d50 0,#101820 48%,#080d12 100%);overflow:auto}
@@ -78,6 +78,18 @@ body.dark .live-activity-head button{background:#263541;border-color:#40505c;col
 .trade-buttons button:disabled{opacity:.42;cursor:not-allowed;filter:grayscale(.25)}
 body.dark .deposit-button{background:#d63b48;color:#fff}
 
+/* TradingView-hosted multi-market chart */
+.market-symbol-row{display:flex;align-items:center;gap:10px;margin:12px 0 8px}
+.market-symbol-row label{font-size:10px;font-weight:800;letter-spacing:.6px;color:#74818d}
+.market-symbol-row select{max-width:100%;min-width:0;border:1px solid #d5dce2;border-radius:5px;padding:8px 10px;background:#fff;color:#17212b;font-size:11px;font-weight:700}
+.chart-wrap{height:440px;overflow:hidden}
+.chart-wrap tv-advanced-chart{display:block;width:100%;height:100%;min-height:360px}
+.chart-wrap canvas,.price-box,.candle-stats{display:none!important}
+body.dark .market-symbol-row label{color:#a6b2bc}
+body.dark .market-symbol-row select{background:#202c36;border-color:#46535e;color:#edf1f4}
+.trade-buttons button:disabled{opacity:.38;cursor:not-allowed}
+@media(max-width:760px){.chart-wrap{height:390px}.chart-wrap tv-advanced-chart{min-height:340px}.market-symbol-row{align-items:flex-start;flex-direction:column;gap:6px}.market-symbol-row select{width:100%}}
+
 /* Forex live chart layout: keep the TradingView canvas full-size on mobile. */
 .chart-wrap{height:440px;min-height:360px;width:100%;overflow:hidden;position:relative}
 .chart-wrap tv-advanced-chart{display:block;width:100%;height:100%;min-height:360px}
@@ -93,3 +105,19 @@ body.dark .deposit-button{background:#d63b48;color:#fff}
 .tv-chart-container .tradingview-widget-container__widget iframe{width:100%!important;height:100%!important;border:0}
 .tv-chart-loading{height:100%;min-height:360px;display:grid;place-items:center;color:#7b8791;font-size:12px}
 @media(max-width:760px){.chart-wrap{height:390px;min-height:340px}.tv-chart-container,.tv-chart-container .tradingview-widget-container,.tv-chart-container__widget,.tv-chart-loading{min-height:340px}}
+
+/* Dedicated dark candlestick chart only; member account styling remains unchanged. */
+.market-card{background:#0b1220!important;border-color:#1e293b!important;color:#e5edf7!important}
+.market-card .asset-label,.market-card .chart-type-label,.market-card .market-symbol-row{color:#94a3b8}
+.market-card .market-symbol-row select{background:#111c2d;color:#e5edf7;border:1px solid #334155;border-radius:6px;padding:8px 10px}
+.market-card .demo-pill{background:#17263a;color:#93c5fd}
+.chart-price-strip{display:flex;align-items:center;justify-content:space-between;margin:14px 0 4px;padding:10px 12px;background:#111c2d;border:1px solid #26364b;border-radius:6px}
+.chart-price-strip small{display:block;color:#8da0b5;font-size:9px;font-weight:800;letter-spacing:.9px}
+.chart-price-strip strong{display:block;color:#f8fafc;font-size:22px;font-variant-numeric:tabular-nums;margin-top:3px}
+.chart-price-strip #priceChange{font-size:12px;font-weight:800}
+.chart-wrap{height:360px!important;min-height:300px!important;width:100%;margin-top:0!important;overflow:hidden;background:#0b1220;border:1px solid #202c3c;border-radius:6px}
+.chart-wrap canvas{display:block;width:100%;height:100%}
+.candle-stats{display:flex;flex-wrap:wrap;gap:16px;padding:9px 2px 3px;color:#9aabc0;font-size:10px}
+.candle-stats b{color:#e2e8f0;font-variant-numeric:tabular-nums;margin-left:3px}
+.market-card .chart-foot{border-color:#202c3c;color:#74869c}
+@media(max-width:760px){.chart-wrap{height:320px!important;min-height:280px!important}.chart-price-strip strong{font-size:20px}.candle-stats{gap:10px;font-size:9px}}

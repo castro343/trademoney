@@ -65,8 +65,9 @@
     <div class="amount-control"><span id="amountPrefix">$</span><input id="tradeAmount" type="number" min="100" max="100000" step="100" value="100" inputmode="numeric"></div>
     <input id="amountRange" class="range" type="range" min="100" max="100000" step="100" value="100">
     <div class="range-labels"><span id="amountMinLabel">$100</span><span id="amountMaxLabel">$100,000</span></div>
-    <div class="trade-buttons"><button id="buyButton" class="buy-button">BUY <small>Price may rise</small></button><button id="sellButton" class="sell-button">SELL <small>Price may fall</small></button></div>
-    <p class="risk-note">Demo only: no real orders are placed and virtual funds have no cash value.</p>
+    <div class="trade-buttons"><button id="buyButton" class="buy-button" type="button">BUY <small>Price may rise</small></button><button id="sellButton" class="sell-button" type="button">SELL <small>Price may fall</small></button></div>
+    <button id="depositButton" class="deposit-button" type="button" hidden>DEPOSIT</button>
+    <p class="risk-note" id="riskNote">Demo only: no real orders are placed and virtual funds have no cash value.</p>
     <div id="tradeMessage" class="trade-message" role="status"></div>
   </div>
 </section>

@@ -8,8 +8,7 @@
 <title>TRADEMONEY — Member Savings</title>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="auth.css">
-<script type="module" src="https://widgets.tradingview-widget.com/w/en/tv-advanced-chart.js"></script>
-<script defer src="script.js?v=tradingview-live-20261210"></script>
+<script defer src="script.js?v=forex-embed-fix-20261210"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script defer src="auth.js"></script>
 </head>
@@ -103,7 +102,7 @@
       <span>O <b id="candleOpen">—</b></span><span>H <b id="candleHigh">—</b></span>
       <span>L <b id="candleLow">—</b></span><span>C <b id="candleClose">—</b></span>
     </div>
-    <div class="chart-wrap"><tv-advanced-chart id="tvChart" symbol="OANDA:EURUSD" interval="1" theme="light" autosize></tv-advanced-chart><canvas id="marketChart" aria-hidden="true" hidden></canvas></div>
+    <div class="chart-wrap"><div id="tvChartContainer" class="tv-chart-container" aria-label="Live OANDA Forex candlestick chart"><div class="tv-chart-loading">Connecting to live Forex data…</div></div><canvas id="marketChart" aria-hidden="true" hidden></canvas></div>
     <div class="chart-foot"><span>Market data and chart by TradingView</span><span>Forex prices stream in real time when the market is open</span></div>
   </div>
   <div class="trade-card">

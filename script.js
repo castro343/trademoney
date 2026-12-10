@@ -2,7 +2,7 @@
   'use strict';
   const $ = id => document.getElementById(id);
   const state = {
-    balance: 100000, price: 128.45, start: 128.45, candles: [],
+    balance: 100000, savingsBalanceKes: 0, savingsLedger: [], depositRequests: [], userId: null, accountMode: 'demo', price: 128.45, start: 128.45, candles: [],
     currency: 'USD', dark: false, trades: [], timeframe: '1m',
     candleStarted: Date.now()
   };
@@ -39,7 +39,7 @@
 
   function paintBalance() {
     $('mainBalance').textContent = money(state.balance);
-    $('sideBalance').textContent = money(state.balance);
+    if (state.accountMode !== 'live') $('sideBalance').textContent = money(state.balance);
   }
   window.setTrademoneyDemoBalance = amount => {
     const value = Number(amount);
@@ -165,12 +165,13 @@
     document.querySelectorAll('.nav-link').forEach(button => {
       button.classList.toggle('active', button.dataset.page === page);
     });
-    $('tradePage').classList.toggle('active', page === 'trade');
-    $('otherPage').classList.toggle('active', page !== 'trade');
-    if (page === 'trade') return;
+    if (page === 'trade') { if (state.accountMode === 'live') setAccountMode('demo'); return; }
+    $('tradePage').classList.remove('active');
+    $('liveAccountPage').classList.remove('active');
+    $('otherPage').classList.add('active');
     const content = {
-      profile: ['Profile', 'Your demo account overview.',
-        '<p><strong>Account type:</strong> Demo practice</p><p><strong>Virtual balance:</strong> ' + money(state.balance) + '</p><p>Real savings are kept separate from virtual trading.</p>'],
+      profile: ['Profile', 'Your member account overview.',
+        '<p><strong>Account type:</strong> ' + (state.accountMode === 'live' ? 'Live savings' : 'Demo practice') + '</p><p><strong>' + (state.accountMode === 'live' ? 'Confirmed savings:' : 'Virtual balance:') + '</strong> ' + (state.accountMode === 'live' ? kesMoney(state.savingsBalanceKes) : money(state.balance)) + '</p><p>Demo funds and actual savings are kept completely separate.</p>'],
       deposit: ['Deposit', 'Savings contributions',
         '<p>Real deposits are not enabled yet. Do not send money until verified payment instructions are published.</p><p>Your demo balance is virtual and cannot be withdrawn.</p>'],
       withdraw: ['Withdraw', 'Withdrawal information',
@@ -190,6 +191,7 @@
     $('otherContent').innerHTML = view[2];
   }
   function place(side) {
+    if (state.accountMode !== 'demo') return;
     const displayedAmount = Number($('tradeAmount').value);
     const amount = toUSD(displayedAmount);
     if (!Number.isFinite(amount) || amount < 100 || amount > 100000) {
@@ -216,6 +218,8 @@
     button.addEventListener('click', () => navigate(button.dataset.page));
   });
   $('profileShortcut').addEventListener('click', () => navigate('profile'));
+  $('accountModeToggle').addEventListener('click', () => setAccountMode(state.accountMode === 'demo' ? 'live' : 'demo'));
+  $('refreshSavings').addEventListener('click', refreshSavings);
   const savedCurrency = localStorage.getItem('trademoney_currency');
   if (savedCurrency && rates[savedCurrency]) {
     state.currency = savedCurrency;
@@ -250,7 +254,71 @@
   syncTradeCurrency(false);
   makeHistory();
   paintBalance();
+  renderLiveAccount();
   draw();
+  const savedMode = (() => { try { return localStorage.getItem('trademoney_account_mode'); } catch (_) { return null; } 
+  async function refreshMemberData(user) {
+    if (!user || !window.trademoneySupabase) return;
+    state.userId = user.id;
+    const client = window.trademoneySupabase;
+    const wallet = await client.from('demo_wallets').select('starting_balance').eq('user_id', user.id).maybeSingle();
+    if (!wallet.error && wallet.data) {
+      state.balance = Number(wallet.data.starting_balance);
+      paintBalance();
+    }
+    await refreshSavings();
+  }
+  async function refreshSavings() {
+    if (!state.userId || !window.trademoneySupabase) return;
+    const client = window.trademoneySupabase;
+    const [ledgerResult, requestResult] = await Promise.all([
+      client.from('savings_ledger').select('amount_kes,entry_type,reference,created_at').eq('user_id', state.userId).order('created_at', { ascending: false }),
+      client.from('savings_deposit_requests').select('amount_kes,status,created_at').eq('user_id', state.userId).order('created_at', { ascending: false }).limit(20)
+    ]);
+    if (!ledgerResult.error) state.savingsLedger = ledgerResult.data || [];
+    if (!requestResult.error) state.depositRequests = requestResult.data || [];
+    state.savingsBalanceKes = state.savingsLedger.reduce((total, row) => {
+      const amount = Number(row.amount_kes) || 0;
+      return total + (row.entry_type === 'withdrawal' ? -amount : amount);
+    }, 0);
+    renderLiveAccount();
+  }
+  const kesMoney = amount => 'KSh ' + Number(amount || 0).toLocaleString('en-KE', {minimumFractionDigits:2, maximumFractionDigits:2});
+  const safeText = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+  function renderLiveAccount() {
+    const balance = $('liveBalance');
+    if (balance) balance.textContent = kesMoney(state.savingsBalanceKes);
+    const activity = $('liveActivity');
+    if (activity) activity.innerHTML = state.savingsLedger.length ? state.savingsLedger.map(row => {
+      const isWithdrawal = row.entry_type === 'withdrawal';
+      const date = new Date(row.created_at).toLocaleString();
+      const label = isWithdrawal ? 'Withdrawal' : row.entry_type === 'adjustment' ? 'Savings adjustment' : 'Deposit';
+      return '<div class="live-row"><div><strong>' + label + '</strong><small>' + safeText(date) + (row.reference ? ' · ' + safeText(row.reference) : '') + '</small></div><span class="amount">' + (isWithdrawal ? '−' : '+') + kesMoney(row.amount_kes) + '</span></div>';
+    }).join('') : '<p>No confirmed savings activity yet. Your live balance is KSh 0.00.</p>';
+    const requests = $('depositRequests');
+    if (requests) requests.innerHTML = state.depositRequests.length ? state.depositRequests.map(row =>
+      '<div class="live-row"><div><strong>Deposit request · ' + safeText(row.status) + '</strong><small>' + safeText(new Date(row.created_at).toLocaleString()) + '</small></div><span class="amount">' + kesMoney(row.amount_kes) + '</span></div>'
+    ).join('') : '<p>No deposit requests yet.</p>';
+  }
+  function setAccountMode(mode) {
+    state.accountMode = mode === 'live' ? 'live' : 'demo';
+    try { localStorage.setItem('trademoney_account_mode', state.accountMode); } catch (_) {}
+    const live = state.accountMode === 'live';
+    $('tradePage').classList.toggle('active', !live);
+    $('liveAccountPage').classList.toggle('active', live);
+    $('otherPage').classList.remove('active');
+    $('accountModeToggle').textContent = live ? 'SWITCH TO DEMO' : 'SWITCH TO LIVE';
+    $('sideAccountLabel').textContent = live ? 'LIVE SAVINGS BALANCE' : 'DEMO BALANCE';
+    $('sideAccountHint').textContent = live ? 'Confirmed member savings' : 'Practice account';
+    $('sideBalance').textContent = live ? kesMoney(state.savingsBalanceKes) : money(state.balance);
+    $('balanceLabel').textContent = 'AVAILABLE DEMO FUNDS';
+    document.querySelectorAll('.nav-link').forEach(button => button.classList.toggle('active', !live && button.dataset.page === 'trade'));
+    if (live) refreshSavings();
+  }
+  window.addEventListener('trademoney:session', event => refreshMemberData(event.detail && event.detail.user));
+
+})();
+  setAccountMode(savedMode === 'live' ? 'live' : 'demo');
   setInterval(tick, 1200);
   window.addEventListener('resize', draw);
 })();

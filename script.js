@@ -4,7 +4,7 @@
   const state = {
     balance: 100000, savingsBalanceKes: 0, savingsLedger: [], depositRequests: [], userId: null, accountMode: 'demo', price: 128.45, start: 128.45, candles: [],
     currency: 'USD', dark: false, trades: [], timeframe: '1m',
-    candleStarted: Date.now()
+    candleStarted: Date.now(), momentum: 0
   };
   const rates = { KES: 129, USD: 1, EUR: 0.92 };
   const symbols = { KES: 'KSh', USD: '$', EUR: '€' };
@@ -62,7 +62,7 @@
       const open = price;
       let high = price, low = price;
       for (let j = 0; j < 8; j++) {
-        price = Math.max(1, price + rand(-0.32, 0.32));
+        price = Math.max(1, price + rand(-0.12, 0.12));
         high = Math.max(high, price);
         low = Math.min(low, price);
       }
@@ -82,8 +82,12 @@
     const rect = canvas.getBoundingClientRect();
     if (!rect.width || !rect.height) return;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = Math.floor(rect.width * dpr);
-    canvas.height = Math.floor(rect.height * dpr);
+    const pixelWidth = Math.floor(rect.width * dpr);
+    const pixelHeight = Math.floor(rect.height * dpr);
+    if (canvas.width !== pixelWidth || canvas.height !== pixelHeight) {
+      canvas.width = pixelWidth;
+      canvas.height = pixelHeight;
+    }
     const ctx = canvas.getContext('2d');
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     const w = rect.width, h = rect.height;
@@ -138,16 +142,32 @@
     $('candleClose').textContent = last.close.toFixed(3);
   }
   function tick() {
+    const now = Date.now();
     const previous = state.price;
-    const drift = Math.sin(Date.now() / 4200) * 0.10;
-    state.price = Math.max(1, state.price + rand(-0.62, 0.62) + drift);
-    const candle = state.candles[state.candles.length - 1];
-    if (Date.now() - state.candleStarted >= 2200) {
-      state.candleStarted = Date.now();
-      state.candles.push({
-        time: state.candleStarted, open: previous, high: Math.max(previous, state.price),
-        low: Math.min(previous, state.price), close: state.price, volume: 1
-      });
+
+    // Small, continuous price steps with momentum create a more natural market path.
+    state.momentum = state.momentum * 0.72 + rand(-0.025, 0.025);
+    const microMove = rand(-0.075, 0.075) + state.momentum;
+    const gentleDrift = Math.sin(now / 11000) * 0.012;
+    state.price = Math.max(1, previous + microMove + gentleDrift);
+
+    let candle = state.candles[state.candles.length - 1];
+    const candleDuration = durations[state.timeframe];
+
+    // Keep forming the current candle until its selected timeframe has elapsed.
+    if (now - state.candleStarted >= candleDuration) {
+      candle.close = previous;
+      state.candleStarted += candleDuration;
+      if (now - state.candleStarted >= candleDuration) state.candleStarted = now;
+      candle = {
+        time: state.candleStarted,
+        open: previous,
+        high: Math.max(previous, state.price),
+        low: Math.min(previous, state.price),
+        close: state.price,
+        volume: 1
+      };
+      state.candles.push(candle);
       if (state.candles.length > 140) state.candles.shift();
     } else {
       candle.close = state.price;

@@ -200,7 +200,7 @@
     host.replaceChildren();
     const wrapper = document.createElement('div');
     wrapper.className = 'tradingview-widget-container';
-    wrapper.style.cssText = 'display:block;position:absolute;inset:0;width:100%;height:100%;min-height:300px;';
+    wrapper.style.cssText = 'display:block;position:relative;width:100%;height:100%;min-height:300px;';
     const widget = document.createElement('div');
     widget.className = 'tradingview-widget-container__widget';
     widget.style.cssText = 'display:block;width:100%;height:100%;min-height:300px;';

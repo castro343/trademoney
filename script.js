@@ -198,23 +198,35 @@
     const symbol = $('marketSymbol')?.value || 'OANDA:EURUSD';
     const interval = tvIntervals[state.timeframe] || '1';
     host.replaceChildren();
+    const wrapper = document.createElement('div');
+    wrapper.className = 'tradingview-widget-container';
+    wrapper.style.cssText = 'display:block;position:absolute;inset:0;width:100%;height:100%;min-height:300px;';
     const widget = document.createElement('div');
     widget.className = 'tradingview-widget-container__widget';
-    widget.style.cssText = 'width:100%;height:100%';
-    host.appendChild(widget);
+    widget.style.cssText = 'display:block;width:100%;height:100%;min-height:300px;';
+    wrapper.appendChild(widget);
+    host.appendChild(wrapper);
     const script = document.createElement('script');
+    script.type = 'text/javascript';
     script.src = 'https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js';
     script.async = true;
-    script.text = JSON.stringify({
+    script.textContent = JSON.stringify({
       autosize: true, symbol, interval, timezone: 'Africa/Nairobi',
       theme: 'dark', style: '1', locale: 'en', hide_side_toolbar: true,
       allow_symbol_change: false, withdateranges: true, save_image: false,
       calendar: false, support_host: 'https://www.tradingview.com'
     });
     script.onerror = () => {
-      if (loadId === tvChartLoadId) host.innerHTML = '<div class="tv-chart-loading">TradingView could not load. Check your connection or refresh.</div>';
+      if (loadId === tvChartLoadId) {
+        widget.innerHTML = '<div class="tv-chart-loading">TradingView is unavailable on this connection. Retry by changing the market or timeframe.</div>';
+      }
     };
-    host.appendChild(script);
+    wrapper.appendChild(script);
+    window.setTimeout(() => {
+      if (loadId === tvChartLoadId && !wrapper.querySelector('iframe') && !widget.querySelector('.tv-chart-loading')) {
+        widget.innerHTML = '<div class="tv-chart-loading">Chart provider is taking too long to respond. Check your connection and retry.</div>';
+      }
+    }, 12000);
   }
 
   function tick() {

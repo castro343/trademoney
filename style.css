@@ -121,3 +121,22 @@ body.dark .market-symbol-row select{background:#202c36;border-color:#46535e;colo
 .candle-stats b{color:#e2e8f0;font-variant-numeric:tabular-nums;margin-left:3px}
 .market-card .chart-foot{border-color:#202c3c;color:#74869c}
 @media(max-width:760px){.chart-wrap{height:320px!important;min-height:280px!important}.chart-price-strip strong{font-size:20px}.candle-stats{gap:10px;font-size:9px}}
+
+
+/* TradingView mount sizing and site-matched chart frame. */
+#tv-chart-container{position:relative;display:block;width:100%;height:100%;min-height:300px;overflow:hidden;background:#0b1220}
+#tv-chart-container .tradingview-widget-container{position:absolute;inset:0;width:100%;height:100%;min-height:300px}
+#tv-chart-container .tradingview-widget-container__widget{display:block;width:100%;height:100%;min-height:300px}
+#tv-chart-container iframe{display:block;width:100%!important;height:100%!important;min-height:300px!important;border:0}
+.tv-chart-loading{display:grid;place-items:center;width:100%;height:100%;min-height:300px;padding:20px;text-align:center;color:#a6b2bc;background:#0b1220;font-size:12px}
+.market-card{background:#fff!important;border-color:#dce2e7!important;color:#17212b!important}
+.market-card .asset-label,.market-card .market-symbol-row label{color:#7b8791!important}
+.market-card .market-symbol-row select{background:#fff!important;color:#17212b!important;border:1px solid #d5dce2!important;border-radius:5px}
+.market-card .demo-pill{background:#edf1f4!important;color:#677481!important}
+.market-card .chart-type-label{color:#75828d!important}
+.chart-wrap{background:#0b1220;border:1px solid #dce2e7;border-radius:6px}
+body.dark .market-card{background:#202c36!important;border-color:#35434e!important;color:#edf1f4!important}
+body.dark .market-card .asset-label,body.dark .market-card .market-symbol-row label{color:#a6b2bc!important}
+body.dark .market-card .market-symbol-row select{background:#202c36!important;border-color:#46535e!important;color:#edf1f4!important}
+body.dark .market-card .demo-pill{background:#35434e!important;color:#dce4ea!important}
+@media(max-width:760px){#tv-chart-container,#tv-chart-container .tradingview-widget-container,#tv-chart-container .tradingview-widget-container__widget,#tv-chart-container iframe,.tv-chart-loading{min-height:300px!important}}

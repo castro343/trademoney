@@ -188,6 +188,35 @@
     const fields = { candleOpen: last.open, candleHigh: last.high, candleLow: last.low, candleClose: last.close };
     Object.entries(fields).forEach(([id, value]) => { const node = $(id); if (node) node.textContent = value.toFixed(precision); });
   }
+
+  const tvIntervals = { '1m':'1', '5m':'5', '15m':'15', '1h':'60' };
+  let tvChartLoadId = 0;
+  function loadTradingViewChart() {
+    const host = $('tv-chart-container');
+    if (!host) return;
+    const loadId = ++tvChartLoadId;
+    const symbol = $('marketSymbol')?.value || 'OANDA:EURUSD';
+    const interval = tvIntervals[state.timeframe] || '1';
+    host.replaceChildren();
+    const widget = document.createElement('div');
+    widget.className = 'tradingview-widget-container__widget';
+    widget.style.cssText = 'width:100%;height:100%';
+    host.appendChild(widget);
+    const script = document.createElement('script');
+    script.src = 'https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js';
+    script.async = true;
+    script.text = JSON.stringify({
+      autosize: true, symbol, interval, timezone: 'Africa/Nairobi',
+      theme: 'dark', style: '1', locale: 'en', hide_side_toolbar: true,
+      allow_symbol_change: false, withdateranges: true, save_image: false,
+      calendar: false, support_host: 'https://www.tradingview.com'
+    });
+    script.onerror = () => {
+      if (loadId === tvChartLoadId) host.innerHTML = '<div class="tv-chart-loading">TradingView could not load. Check your connection or refresh.</div>';
+    };
+    host.appendChild(script);
+  }
+
   function tick() {
     const now = Date.now();
     const previous = state.price;
@@ -224,6 +253,7 @@
     });
     updateCandles();
     draw();
+    loadTradingViewChart();
   }
   function navigate(page) {
     if (page === 'live') { setAccountMode('live'); closeSidebar(); return; }
@@ -284,6 +314,7 @@
     $('marketSymbolLabel').textContent = symbol.replace('OANDA:', '').replace(/([A-Z]{3})([A-Z]{3})/, '$1/$2');
     makeHistory();
     draw();
+    loadTradingViewChart();
   });
   $('accountModeToggle').addEventListener('click', () => setAccountMode(state.accountMode === 'demo' ? 'live' : 'demo'));
   $('refreshSavings').addEventListener('click', refreshSavings);
@@ -386,8 +417,8 @@
     $('tradePage').querySelector('.page-heading .muted').textContent = live
       ? 'Live account view. Your confirmed savings balance is shown below.'
       : 'Explore the simulated market with virtual funds.';
-    $('marketChart').setAttribute('aria-label', 'Simulated Forex candlestick chart');
-    $('tradePage').querySelector('.market-head .demo-pill').textContent = 'SIMULATED DATA';
+    $('tv-chart-container')?.setAttribute('aria-label', 'TradingView live Forex candlestick chart');
+    $('tradePage').querySelector('.market-head .demo-pill').textContent = 'TRADINGVIEW MARKET CHART';
     $('tradePage').querySelector('.trade-title h2').textContent = live ? 'Live trading' : 'Place a demo trade';
     $('tradePage').querySelector('.trade-title .muted').textContent = live
       ? 'Live orders are not enabled yet. Your savings remain separate.'
@@ -400,7 +431,7 @@
     $('depositButton').hidden = !live;
     $('riskNote').textContent = live
       ? 'Live savings are separate. Broker execution is not connected; BUY and SELL remain disabled.'
-      : 'The chart uses simulated Forex prices only. Demo prices are not live market quotes.';
+      : 'TradingView displays external market candles. Demo order pricing and results remain simulated and are not broker-executed.';
     $('tradeMessage').textContent = live ? 'Live trading is not connected yet. Use DEPOSIT to view contribution information.' : '';
     document.querySelectorAll('.nav-link').forEach(button => button.classList.toggle('active', button.dataset.page === (live ? 'live' : 'trade')));
     if (live) refreshSavings();
@@ -412,9 +443,10 @@
   });
   setAccountMode(savedMode === 'live' ? 'live' : 'demo');
   draw();
-  // Generate continuous virtual OHLC updates; no external chart feed is required.
+  loadTradingViewChart();
+  // Keep the separate virtual demo-price engine running; it does not control the TradingView chart.
   setInterval(tick, 500);
   window.addEventListener('resize', () => requestAnimationFrame(draw));
   document.addEventListener('visibilitychange', () => { if (!document.hidden) requestAnimationFrame(draw); });
-  if ('ResizeObserver' in window) { const chart = $('marketChart'); if (chart) new ResizeObserver(() => requestAnimationFrame(draw)).observe(chart); }
+  if ('ResizeObserver' in window) { const chart = $('tv-chart-container'); if (chart) new ResizeObserver(() => {}).observe(chart); }
 })();

@@ -8,7 +8,7 @@
 <title>TRADEMONEY — Member Savings</title>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="auth.css">
-<script defer src="script.js?v=simulated-candles-20261210"></script>
+<script defer src="script.js?v=tradingview-market-chart-20261211"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script defer src="auth.js"></script>
 </head>
@@ -87,7 +87,7 @@
   <label class="currency-label">Display currency<select id="currency"><option value="KES">KES · KSh</option><option value="USD" selected>USD · $</option><option value="EUR">EUR · €</option></select></label></div>
   <div class="balance-strip"><div><small id="balanceLabel">AVAILABLE DEMO FUNDS</small><strong id="mainBalance">KSh 1,000.00</strong></div><span class="market-state"><i></i> SIMULATED DEMO MARKET</span></div>
   <div class="market-card">
-    <div class="market-head"><div><span class="asset-label">SELECTED MARKET</span><h2><span id="marketSymbolLabel">EUR/USD</span> <span class="demo-pill">SIMULATED DATA</span></h2></div></div>
+    <div class="market-head"><div><span class="asset-label">SELECTED MARKET</span><h2><span id="marketSymbolLabel">EUR/USD</span> <span class="demo-pill">TRADINGVIEW MARKET CHART</span></h2></div></div>
     <div class="market-symbol-row"><label for="marketSymbol">Market</label><select id="marketSymbol"><optgroup label="Live forex pairs"><option value="OANDA:EURUSD" selected>OANDA · EUR / USD</option><option value="OANDA:GBPUSD">OANDA · GBP / USD</option><option value="OANDA:USDJPY">OANDA · USD / JPY</option><option value="OANDA:AUDUSD">OANDA · AUD / USD</option><option value="OANDA:USDCAD">OANDA · USD / CAD</option><option value="OANDA:USDCHF">OANDA · USD / CHF</option><option value="OANDA:NZDUSD">OANDA · NZD / USD</option></optgroup></select></div>
     <div class="chart-tools" aria-label="Chart timeframe">
       <div class="timeframe-buttons">
@@ -96,14 +96,10 @@
         <button class="timeframe" data-timeframe="15m" type="button">15m</button>
         <button class="timeframe" data-timeframe="1h" type="button">1h</button>
       </div>
-      <span class="chart-type-label"><i></i> MARKET CHART</span>
+      <span class="chart-type-label"><i></i> LIVE MARKET REFERENCE</span>
     </div>
-    <div class="candle-stats" id="candleStats">
-      <span>O <b id="candleOpen">—</b></span><span>H <b id="candleHigh">—</b></span>
-      <span>L <b id="candleLow">—</b></span><span>C <b id="candleClose">—</b></span>
-    </div>
-    <div class="chart-price-strip"><div><small>SIMULATED PRICE</small><strong id="currentPrice">1.08000</strong></div><span id="priceChange">0.00%</span></div><div class="chart-wrap"><canvas id="marketChart" role="img" aria-label="Simulated Forex candlestick chart"></canvas></div>
-    <div class="chart-foot"><span>TRADEMONEY · SIMULATED OHLC FEED</span><span>Virtual prices only · Not live market quotes</span></div>
+    <div class="chart-wrap tv-chart-wrap"><div id="tv-chart-container" class="tv-chart-container" role="region" aria-label="TradingView live forex candlestick chart"><div class="tv-chart-loading">Loading TradingView market chart…</div></div></div>
+    <div class="chart-foot"><span>LIVE MARKET REFERENCE · TRADINGVIEW</span><span>Market data may be delayed · Demo orders remain virtual</span></div>
   </div>
   <div class="trade-card">
     <div class="trade-title"><div><h2>Place a demo trade</h2><p class="muted">Practice with simulated prices and virtual funds only.</p></div><span class="practice-label">PRACTICE</span></div>
